@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="backdrop" style="flex-grow: 1; align-items: center; justify-content: center; background-color: rgba(0, 0, 0, 0.35);">
+        <ui:VisualElement name="panel" style="width: 420px; padding: 16px; background-color: rgb(40, 90, 150); border-radius: 8px;">
+            <ui:Label text="UI Toolkit" style="color: rgb(200, 220, 255); font-size: 14px;" />
+            <ui:Label name="message" text="" style="color: white; font-size: 22px; white-space: normal; margin-top: 8px; margin-bottom: 16px;" />
+            <ui:VisualElement style="flex-direction: row; justify-content: flex-end;">
+                <ui:Button name="cancel" text="Cancel" style="width: 120px; height: 44px;" />
+                <ui:Button name="confirm" text="Confirm" style="width: 120px; height: 44px;" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

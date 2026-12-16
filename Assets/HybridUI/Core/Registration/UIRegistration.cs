@@ -14,6 +14,7 @@ namespace HybridUI.Core
             ControllerType = controllerType;
             DataType = dataType;
             ResultType = resultType;
+            ControllerViewType = FindControllerViewType(controllerType);
         }
 
         public UIDefinitionId Id { get; }
@@ -25,6 +26,10 @@ namespace HybridUI.Core
         public Type DataType { get; }
 
         public Type ResultType { get; }
+
+        // The TView of a controller derived from UIController<TView, TData, TResult>, or null for other controllers.
+        // Found once at registration from the type hierarchy (startup only), so validation can check declared views.
+        internal Type ControllerViewType { get; private set; }
 
         // Null until the catalog has been validated successfully.
         public UIDefinition Definition { get; private set; }
@@ -64,6 +69,19 @@ namespace HybridUI.Core
         internal void Link(UIDefinition definition)
         {
             Definition = definition;
+        }
+
+        private static Type FindControllerViewType(Type controllerType)
+        {
+            for (Type current = controllerType; current != null; current = current.BaseType)
+            {
+                if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(UIController<,,>))
+                {
+                    return current.GetGenericArguments()[0];
+                }
+            }
+
+            return null;
         }
     }
 

@@ -49,6 +49,11 @@ No declaration claims more than the evidence shows.
 - Getting the view delegate to the factory needed one Core change: `IUIViewFactory.LeaseAsync` takes the registered `Func<IUIView>` (null for uGUI).
 - Verified Toolkit only. Pointer blocking was checked with `IPanel.Pick`, not with real input events; cross-panel and Canvas/panel blocking and drawing order are step-8 integration tests.
 
+## Hybrid results (step 8, 2026-12-17)
+- Input across backends, between layers: with a uGUI screen (layer order 0) and a Toolkit dialog (100), the first `EventSystem.RaycastAll` hit is the `PanelRaycaster`. With a Toolkit screen and a uGUI dialog, it is the dialog's `GraphicRaycaster` hit. Both versions; `HybridPlayModeTests.BothInstalled_HigherLayerReceivesInputAcrossBackends`.
+- Within one layer, the order is undefined (Canvas order = layer order + sibling index; panel order = layer order). The settings-time warning in the Decision was replaced by a runtime warning, once per layer, when both backends have views attached there (`LayerBackendMonitor`). Both backends bake from the same layers, so a settings check would fire on every hybrid project.
+- Still unmeasured: drawing order (manual checklist step 15), real pointer and keyboard events.
+
 ## Consequences
 - ADR-0005's contracts stay as they are; only the Toolkit owned-root type is fixed.
 - Phase 3 must choose a suspension mechanism with the 2022.3 scroll-offset finding in mind, and get draw-call evidence.

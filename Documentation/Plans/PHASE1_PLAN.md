@@ -77,7 +77,7 @@ Progress (2026-12-16; Phase 1 is not complete):
 - Steps 1–6 implemented and approved. A pre-Toolkit review added async supervision, `HybridUIRoot.ShutdownAsync` and the central frame driver (`IUIBackend.Advance`).
 - Spike 7a completed; ADR-0009 accepted 2026-12-17 (architecture only). Draw calls, CPU time, Canvas/panel drawing order and 2022.3 mesh generation were not measurable in batchmode and need interactive profiling.
 - Root-destruction gate reviewed. Step 7b (Toolkit backend) implemented and passing on both versions (Toolkit only); awaiting review. Combined uGUI + Toolkit tests belong to step 8. Phase 2 does not start until both backends pass their independent and combined integration tests.
-- Step 8 (hybrid integration and release) pending; includes the manual verification scene and checklist (added 2026-12-17).
+- Step 7b reviewed. Step 8 (hybrid integration, verification scene and checklist) implemented and passing on both versions; awaiting review and a manual checklist run.
 - Root-destruction gate (2026-12-17): `HybridUIRootDestructionTests` 6/6 on both versions; awaiting review.
 - Latest tests: Unity 6 EditMode 229/229; 2022.3 copy 229 passed, 6 skipped (explicit spike). Results in `Documentation/Technical/COMPATIBILITY.md` and `TEST_RESULTS.md`.
 1. **Project skeleton and rule tests.** Unity 6 project at the repository root, `Assets/HybridUI/` module folders with READMEs, `SourceRuleTests` (no asmdefs, folder boundaries, no runtime reflection or `Find*`, with self-tests of the rules), `run-tests.sh`, `run-compat.sh`. Exit: zero compile errors and all EditMode tests passing on Unity 6 and on the 2022.3 copy.

@@ -214,6 +214,17 @@ namespace HybridUI.Core
 
             CheckRegisteredView(registration, definition, UIBackendKind.UGUI, problems);
             CheckRegisteredView(registration, definition, UIBackendKind.Toolkit, problems);
+            CheckToolkitViewDeclared(registration, definition, problems);
+        }
+
+        // Toolkit views are made by the delegate given to WithToolkitView, so a Toolkit asset without one could be
+        // chosen by the resolver and then fail on every show.
+        private static void CheckToolkitViewDeclared(UIRegistration registration, UIDefinition definition, List<UICatalogProblem> problems)
+        {
+            if (definition.TryGetView(UIBackendKind.Toolkit, out _) && !registration.TryGetViewCheck(UIBackendKind.Toolkit, out _, out _))
+            {
+                Report(problems, UICatalogProblemKind.UndeclaredToolkitView, "Definition '" + definition.Id + "' has a Toolkit view asset, but controller " + Describe(registration) + " declares no Toolkit view; add .WithToolkitView(() => new MyView()) or remove the asset.");
+            }
         }
 
         // A declared view needs an asset for that backend in the definition, and the backend's check must accept it.
@@ -222,6 +233,12 @@ namespace HybridUI.Core
             if (!registration.TryGetViewCheck(backend, out Type viewType, out Func<UnityEngine.Object, string> check))
             {
                 return;
+            }
+
+            Type expected = registration.ControllerViewType;
+            if (expected != null && !expected.IsAssignableFrom(viewType))
+            {
+                Report(problems, UICatalogProblemKind.ViewTypeMismatch, "Controller " + Describe(registration) + " expects a view of type " + expected.Name + ", but its " + backend + " view " + viewType.Name + " does not implement it.");
             }
 
             if (!definition.TryGetView(backend, out UnityEngine.Object asset))

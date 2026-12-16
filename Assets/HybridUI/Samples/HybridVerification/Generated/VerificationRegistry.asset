@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a64d8971ee1254460a525f3f4d9f9d13, type: 3}
+  m_Name: VerificationRegistry
+  m_EditorClassIdentifier: Assembly-CSharp::HybridUI.Core.UIRegistry
+  m_Definitions:
+  - {fileID: 11400000, guid: 070b6850859934e39860d2b77c6da675, type: 2}
+  - {fileID: 11400000, guid: 776a22fca38a844d9a6c0cefd48cf062, type: 2}

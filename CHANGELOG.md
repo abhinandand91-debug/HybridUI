@@ -3,6 +3,20 @@
 Notable changes per implementation step. Format: Keep a Changelog.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-17
+Phase 1 (screens and dialogs on uGUI and UI Toolkit). Distributed as source under `Assets/HybridUI/`; no package version or tag.
+
+### Added (step 8, hybrid integration)
+- Catalog validation: `UndeclaredToolkitView` (a definition has a Toolkit asset but its registration has no `WithToolkitView`) and `ViewTypeMismatch` (a declared view does not implement the controller's `TView`). The controller's `TView` is read once at registration from its type hierarchy.
+- Runtime warning, once per layer, when uGUI and UI Toolkit views are attached to the same layer at once (their relative order is undefined).
+- Sample `Samples/HybridVerification`: `IConfirmView`, `ConfirmController` (one controller for both backends), `ConfirmViewUGUI`, `ConfirmViewToolkit`, and `HybridVerificationPanel`. **Tools > HybridUI > Build Hybrid Verification Scene** builds the scene and its assets.
+- `Documentation/Guides/MANUAL_VERIFICATION.md`.
+- Tests: `HybridCatalogTests` (5), `HybridPlayModeTests` (8: each backend alone, choice and overrides, result contract, input across backends, same-layer warning, root destruction, `ShutdownAsync`, the built scene).
+
+### Changed (step 8)
+- **Behaviour:** catalogs with the two mistakes above now fail validation at startup instead of failing when the UI opens.
+
 ### Added (step 7b, Toolkit backend)
 - `ToolkitView` (plain class: `OnCreated` once, `OnBind`, `OnUnbind`), `WithToolkitView(() => new MyView())`, `ToolkitBackendRoot`, and the editor command GameObject > HybridUI > Bake Toolkit Layers. The command creates one `UIDocument` per layer and one `PanelSettings` asset per layer, copied from a template and sorted by the layer order.
 - Toolkit view factory: the UXML is cloned once per view; CacheOne pooling. Fade transition on `style.opacity`, advanced by `IUIBackend.Advance`.

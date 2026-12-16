@@ -2,6 +2,30 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Step 8, hybrid integration
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| `Tools/run-tests.sh EditMode` (Unity 6000.3.10f1) | 263 | 263 | 0 | 0 (explicit spike not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 269 | 263 | 0 | 6 (explicit spike) | 0 / 0 |
+| First Unity 6 run | 263 | 261 | 2 | 0 | 0 / 0 |
+| Mutation probe (Unity 6): both catalog checks and the layer warning disabled | 263 | 258 | 5 (expected) | 0 | 0 / 0 |
+
+The first run failed 2 existing catalog tests: their Toolkit asset was a `TextAsset` placeholder, which the new checks correctly reject. The tests now use the test UXML.
+
+New suites:
+- `Hybrid/HybridCatalogTests` (5): one controller with both views is valid; `UndeclaredToolkitView`; `ViewTypeMismatch`; layer monitor warns once per layer; the built scene's registry validates and its layer PanelSettings have a theme.
+- `PlayMode/HybridPlayModeTests` (8):
+  - each backend alone: same data, result, hook sequence and CacheOne reuse;
+  - both installed: project default, category default, request override, definition override;
+  - complete, dismiss and cancel give the same outcomes on both backends;
+  - `EventSystem.RaycastAll` puts the higher layer first in both directions;
+  - the same-layer warning appears once;
+  - root destruction closes both backends with ClosedByOwner, clears both pools and logs no errors;
+  - `ShutdownAsync` closes both;
+  - the built scene, loaded additively, opens and completes on each backend.
+
+Manual checklist (`Documentation/Guides/MANUAL_VERIFICATION.md`): **not run yet.**
+
 ## 2026-12-17 — Step 7b, Toolkit backend
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
 |---|---|---|---|---|---|

@@ -1,4 +1,5 @@
 using HybridUI.Core;
+using HybridUI.Toolkit;
 using NUnit.Framework;
 using AlphaSettings = HybridUI.Tests.Alpha.SettingsScreen;
 using BetaSettings = HybridUI.Tests.Beta.SettingsScreen;
@@ -36,12 +37,14 @@ namespace HybridUI.Tests
         [Test]
         public void SameNameControllers_WithDistinctIds_EachResolveToTheirOwnDefinition()
         {
+            UIDefinition beta = m_Assets.Definition("settings.beta", UICategory.Screen, UIBackendKind.Toolkit);
+            TestAssetScope.SetViewAsset(beta, 0, UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(ToolkitTestRig.Folder + "TestToolkitView.uxml"));
             UICatalog catalog = new UICatalog(m_Assets.Registry(
                 m_Assets.Definition("settings.alpha", UICategory.Screen, UIBackendKind.UGUI),
-                m_Assets.Definition("settings.beta", UICategory.Screen, UIBackendKind.Toolkit),
+                beta,
                 m_Assets.Definition("settings.fixture", UICategory.Dialog, UIBackendKind.UGUI)));
             catalog.Screen<AlphaSettings, UINone, UINone>("settings.alpha", () => new AlphaSettings());
-            catalog.Screen<BetaSettings, UINone, UINone>("settings.beta", () => new BetaSettings());
+            catalog.Screen<BetaSettings, UINone, UINone>("settings.beta", () => new BetaSettings()).WithToolkitView(() => new TestToolkitView());
             catalog.Dialog<FixtureSettings, UINone, UINone>("settings.fixture", () => new FixtureSettings());
 
             UICatalogValidation validation = catalog.Validate();

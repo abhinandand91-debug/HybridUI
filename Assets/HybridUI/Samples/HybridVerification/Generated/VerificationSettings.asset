@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9857b73e0044c4638b4cea4772f32724, type: 3}
+  m_Name: VerificationSettings
+  m_EditorClassIdentifier: Assembly-CSharp::HybridUI.Core.HybridUISettings
+  m_BackendTieBreak: 0000000001000000
+  m_ProjectBackend:
+    m_HasValue: 1
+    m_Value: 0
+  m_ProjectPooling:
+    m_HasValue: 1
+    m_Value: 1
+  m_ProjectTransition: fade
+  m_Layers:
+  - m_Id: screen
+    m_Order: 0
+  - m_Id: dialog
+    m_Order: 100
+  m_Transitions:
+  - fade
+  m_CategoryDefaults:
+  - m_Category: 2
+    m_Backend:
+      m_HasValue: 1
+      m_Value: 1
+    m_Layer: 
+    m_Transition: 
+    m_Pooling:
+      m_HasValue: 0
+      m_Value: 0

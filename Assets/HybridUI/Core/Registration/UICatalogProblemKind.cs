@@ -17,5 +17,7 @@ namespace HybridUI.Core
         CategoryMismatch = 11,
         RegisteredViewMissing = 12,
         InvalidViewAsset = 13,
+        UndeclaredToolkitView = 14,
+        ViewTypeMismatch = 15,
     }
 }

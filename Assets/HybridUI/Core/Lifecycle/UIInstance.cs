@@ -41,6 +41,7 @@ namespace HybridUI.Core
         private bool m_CreatedStarted;
         private bool m_ViewLeased;
         private bool m_AttachStarted;
+        private bool m_LayerCounted;
         private bool m_BindStarted;
         private bool m_BindCompleted;
         private bool m_BoundStarted;
@@ -366,6 +367,8 @@ namespace HybridUI.Core
         {
             m_AttachStarted = true;
             m_Backend.LayerHost.Attach(m_View, m_Decision.Layer.Value, m_Decision.RenderOrder);
+            m_Runtime.Layers.Attached(m_Decision.Layer.Value, m_Backend.Kind);
+            m_LayerCounted = true;
         }
 
         private void BindView()
@@ -798,6 +801,11 @@ namespace HybridUI.Core
             finally
             {
                 m_Runtime.Groups.RemoveRoots(m_View.Roots);
+                if (m_LayerCounted)
+                {
+                    m_LayerCounted = false;
+                    m_Runtime.Layers.Detached(m_Decision.Layer.Value, m_Backend.Kind);
+                }
             }
         }
 

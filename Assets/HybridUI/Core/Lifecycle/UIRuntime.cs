@@ -10,6 +10,8 @@ namespace HybridUI.Core
             Service = service;
         }
 
+        public LayerBackendMonitor Layers { get; } = new LayerBackendMonitor();
+
         public UITickDispatcher Ticks { get; }
 
         public RenderGroupSet Groups { get; }

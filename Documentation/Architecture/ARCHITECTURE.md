@@ -1,6 +1,6 @@
 # HybridUI architecture
 
-Status: revision 2.4 (2026-12-16; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review). Implemented: Phase 1 steps 1–6. Spike 7a completed. Pending: step 7b (Toolkit backend, ADR-0009 accepted) and step 8 (hybrid integration). Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 to ADR-0009 accepted). *(Phase n)* marks parts designed now and built later.
+Status: revision 2.5 (2026-12-17; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review; Toolkit backend and hybrid integration). Implemented: Phase 1 steps 1–8 (step 8 awaiting review). Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 to ADR-0009 accepted). *(Phase n)* marks parts designed now and built later.
 
 ## 1. Flow of a request
 ```
@@ -23,6 +23,7 @@ Assets/HybridUI/
   Editor/        bakers and validators                                      (Assembly-CSharp-Editor)
   Tests/Editor/  EditMode tests; PlayMode via EnterPlayMode                 (Assembly-CSharp-Editor)
   Tests/Fixtures/ test-only types needing a second assembly, #if UNITY_EDITOR (Assembly-CSharp)
+  Samples/HybridVerification/  verification scene: public API only; Editor/ builds it (Assembly-CSharp / -Editor)
 ```
 Backends never use each other; Core never uses a backend. Both backends are always compiled; which ones run is chosen at runtime. Enforced by `SourceRuleTests`. Unity 2022.3 compatibility is checked on a throwaway copy (`Tools/run-compat.sh`).
 
@@ -74,10 +75,12 @@ The four priority-like values are distinct types and never compared with each ot
 Two lifetimes: a **logical instance** (controller, context, outcome, subscriptions, scope; one presentation) and a **view** (owned by its backend factory, possibly pooled, leased by one instance at a time). Eleven instance states: Created, Loading, Showing, Visible, Covered, Suspending, Suspended, Resuming, Hiding, Hidden, Destroyed. Table + per-state handlers; Phase 1 enables seven. **Hidden** = not presented, view still leased, lifetime not ended (Phase 1 passes through it on close). **Covered** = open, something above it. **Suspended** = open, rendering/input/tick stopped, state kept. **Destroyed** = logical lifetime ended; the view is pooled or destroyed by its factory. Paired hooks: `OnCreated`/`OnDestroyed`, `OnBound`/`OnUnbinding`, `OnShowing`/`OnHiding`, `OnVisible`/`OnHidden`.
 
 ## 6. Rendering ownership (ADR-0005)
-Render roots are **view-owned** (the view's nested Canvas or Toolkit root element; destroyed only by the view factory) or **shared** (layer Canvas / layer UIDocument, owned by the backend's `ILayerHost` inside `HybridUIRoot`, never destroyed at runtime). The layer host owns attachment: it attaches a leased view in Loading and detaches it during cleanup, clearing its group memberships and requests. Groups reference roots and never own them. Capabilities are Unmeasured until evidence exists; Toolkit suspension and uGUI/Toolkit draw-order interleaving are measured in step 7a.
+Render roots are **view-owned** (the view's nested Canvas or Toolkit root element; destroyed only by the view factory) or **shared** (layer Canvas / layer UIDocument, owned by the backend's `ILayerHost` inside `HybridUIRoot`, never destroyed at runtime). The layer host owns attachment: it attaches a leased view in Loading and detaches it during cleanup, clearing its group memberships and requests. Groups reference roots and never own them. Capabilities are Unmeasured until evidence exists.
+
+**Hybrid ordering (step 8).** Each layer has a Canvas (uGUI) and a panel (UI Toolkit), both sorted by the layer's `RenderOrder`. Between layers, input order across backends is tested: the higher layer gets the raycast first in both directions. Within one layer, the relative order of uGUI and Toolkit views is undefined. `LayerBackendMonitor` logs one warning per layer when both backends have views attached there at once. Drawing order is unmeasured (manual checklist, Frame Debugger).
 
 ## 7. Controllers and views (ADR-0002)
-One controller base, `UIController<TView, TData, TResult>`, for screens and dialogs (category comes from registration). Single-backend: `TView` is the concrete `UGUIView`/`ToolkitView` class, no interface. Multi-backend: `TView` is a backend-neutral interface, one view class per backend; the controller sees no rendering type. Views never know their controller and keep no instance state after `Unbind`. Factories are delegates registered at composition time; no runtime reflection. `UIContext` provides the lifetime token, `Complete`/`Dismiss`, child UI and subscription bags. Ticking is opt-in (`IUITickable`), driven by one `UITickDispatcher` from `HybridUIRoot.Update`, registered by the lifecycle manager for Visible instances only.
+One controller base, `UIController<TView, TData, TResult>`, for screens and dialogs (category comes from registration). Single-backend: `TView` is the concrete `UGUIView`/`ToolkitView` class, no interface. Multi-backend: `TView` is a backend-neutral interface, one view class per backend; the controller sees no rendering type. Catalog validation checks that each declared view implements the controller's `TView`, and that a definition with a Toolkit asset declares `WithToolkitView`. Views never know their controller and keep no instance state after `Unbind`. Factories are delegates registered at composition time; no runtime reflection. `UIContext` provides the lifetime token, `Complete`/`Dismiss`, child UI and subscription bags. Ticking is opt-in (`IUITickable`), driven by one `UITickDispatcher` from `HybridUIRoot.Update`, registered by the lifecycle manager for Visible instances only.
 
 **Frame driver.** `HybridUIRoot.Update` is the only HybridUI `Update`. Each frame it ticks Visible controllers, then calls `IUIBackend.Advance(UITime)` on every installed backend for its frame work (Phase 1: transitions; uGUI fades use unscaled time). Backends, backend roots and views have no `Update` of their own. A backend that throws in `Advance` is logged once and keeps being advanced.
 

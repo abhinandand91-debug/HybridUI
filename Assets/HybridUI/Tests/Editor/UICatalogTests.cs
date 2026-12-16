@@ -1,5 +1,6 @@
 using System;
 using HybridUI.Core;
+using HybridUI.Toolkit;
 using NUnit.Framework;
 
 namespace HybridUI.Tests
@@ -25,11 +26,13 @@ namespace HybridUI.Tests
         [Test]
         public void ValidCatalog_ResolvesByTypeAndById()
         {
+            UIDefinition confirm = m_Assets.Definition("common.confirm", UICategory.Dialog, UIBackendKind.UGUI, UIBackendKind.Toolkit);
+            TestAssetScope.SetViewAsset(confirm, 1, TestUxml());
             UICatalog catalog = new UICatalog(m_Assets.Registry(
                 m_Assets.Definition("shop", UICategory.Screen, UIBackendKind.UGUI),
-                m_Assets.Definition("common.confirm", UICategory.Dialog, UIBackendKind.UGUI, UIBackendKind.Toolkit)));
+                confirm));
             catalog.Screen<ShopScreen, ShopData, UINone>("shop", m_Factories.CreateShop);
-            catalog.Dialog<ConfirmDialog, string, bool>("common.confirm", m_Factories.CreateConfirm);
+            catalog.Dialog<ConfirmDialog, string, bool>("common.confirm", m_Factories.CreateConfirm).WithToolkitView(() => new TestToolkitView());
 
             UICatalogValidation validation = catalog.Validate();
 
@@ -175,6 +178,11 @@ namespace HybridUI.Tests
             string report = validation.ToString();
             Assert.That(report, Does.Contain(typeof(ShopScreen).AssemblyQualifiedName));
             Assert.That(report, Does.Contain(typeof(MenuScreen).AssemblyQualifiedName));
+        }
+
+        private static UnityEngine.UIElements.VisualTreeAsset TestUxml()
+        {
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(ToolkitTestRig.Folder + "TestToolkitView.uxml");
         }
     }
 }
