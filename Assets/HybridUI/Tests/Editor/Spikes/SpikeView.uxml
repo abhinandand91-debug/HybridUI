@@ -1,0 +1,69 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="view" style="flex-grow: 1;">
+        <ui:TextField name="text" />
+        <ui:Toggle name="toggle" label="Toggle" />
+        <ui:ScrollView name="scroll" style="height: 120px;">
+            <ui:Label text="Row 0" />
+            <ui:Label text="Row 1" />
+            <ui:Label text="Row 2" />
+            <ui:Label text="Row 3" />
+            <ui:Label text="Row 4" />
+            <ui:Label text="Row 5" />
+            <ui:Label text="Row 6" />
+            <ui:Label text="Row 7" />
+            <ui:Label text="Row 8" />
+            <ui:Label text="Row 9" />
+            <ui:Label text="Row 10" />
+            <ui:Label text="Row 11" />
+            <ui:Label text="Row 12" />
+            <ui:Label text="Row 13" />
+            <ui:Label text="Row 14" />
+            <ui:Label text="Row 15" />
+            <ui:Label text="Row 16" />
+            <ui:Label text="Row 17" />
+            <ui:Label text="Row 18" />
+            <ui:Label text="Row 19" />
+            <ui:Label text="Row 20" />
+            <ui:Label text="Row 21" />
+            <ui:Label text="Row 22" />
+            <ui:Label text="Row 23" />
+            <ui:Label text="Row 24" />
+            <ui:Label text="Row 25" />
+            <ui:Label text="Row 26" />
+            <ui:Label text="Row 27" />
+            <ui:Label text="Row 28" />
+            <ui:Label text="Row 29" />
+            <ui:Label text="Row 30" />
+            <ui:Label text="Row 31" />
+            <ui:Label text="Row 32" />
+            <ui:Label text="Row 33" />
+            <ui:Label text="Row 34" />
+            <ui:Label text="Row 35" />
+            <ui:Label text="Row 36" />
+            <ui:Label text="Row 37" />
+            <ui:Label text="Row 38" />
+            <ui:Label text="Row 39" />
+            <ui:Label text="Row 40" />
+            <ui:Label text="Row 41" />
+            <ui:Label text="Row 42" />
+            <ui:Label text="Row 43" />
+            <ui:Label text="Row 44" />
+            <ui:Label text="Row 45" />
+            <ui:Label text="Row 46" />
+            <ui:Label text="Row 47" />
+            <ui:Label text="Row 48" />
+            <ui:Label text="Row 49" />
+            <ui:Label text="Row 50" />
+            <ui:Label text="Row 51" />
+            <ui:Label text="Row 52" />
+            <ui:Label text="Row 53" />
+            <ui:Label text="Row 54" />
+            <ui:Label text="Row 55" />
+            <ui:Label text="Row 56" />
+            <ui:Label text="Row 57" />
+            <ui:Label text="Row 58" />
+            <ui:Label text="Row 59" />
+        </ui:ScrollView>
+        <ui:VisualElement name="busy" />
+    </ui:VisualElement>
+</ui:UXML>

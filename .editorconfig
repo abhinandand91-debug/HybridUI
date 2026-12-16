@@ -1,0 +1,38 @@
+# HybridUI C# formatting and naming. Rules explained in Documentation/DEVELOPMENT_STANDARDS.md.
+root = true
+
+[*.cs]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+end_of_line = lf
+
+# Allman braces, always
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_prefer_braces = true:warning
+
+# One blank line between members, never two (IDE style rule)
+dotnet_style_allow_multiple_blank_lines_experimental = false:warning
+
+# Naming: m_ for instance fields, s_ for static fields, PascalCase for constants
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+dotnet_naming_symbols.instance_fields.applicable_accessibilities = private, protected, internal, public
+dotnet_naming_symbols.instance_fields.required_modifiers =
+dotnet_naming_style.m_prefix.required_prefix = m_
+dotnet_naming_style.m_prefix.capitalization = pascal_case
+dotnet_naming_rule.instance_fields_m.symbols = instance_fields
+dotnet_naming_rule.instance_fields_m.style = m_prefix
+dotnet_naming_rule.instance_fields_m.severity = suggestion
+
+dotnet_naming_symbols.static_fields.applicable_kinds = field
+dotnet_naming_symbols.static_fields.required_modifiers = static
+dotnet_naming_style.s_prefix.required_prefix = s_
+dotnet_naming_style.s_prefix.capitalization = pascal_case
+dotnet_naming_rule.static_fields_s.symbols = static_fields
+dotnet_naming_rule.static_fields_s.style = s_prefix
+dotnet_naming_rule.static_fields_s.severity = suggestion

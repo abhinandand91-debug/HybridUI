@@ -1,0 +1,30 @@
+# Unity projects under Hosts/ and Demo/
+**/Library/
+**/Temp/
+**/Obj/
+**/obj/
+**/Logs/
+**/UserSettings/
+**/Builds/
+**/MemoryCaptures/
+**/Recordings/
+
+# IDE and OS
+*.csproj
+*.sln
+*.user
+.idea/
+.vs/
+.vscode/
+.DS_Store
+
+# Build output and secrets
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+.env
+
+# Script output and the throwaway 2022.3 compatibility project
+TestOutput/
