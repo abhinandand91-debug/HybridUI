@@ -76,8 +76,8 @@ Documentation/Technical/  COMPATIBILITY.md, TEST_RESULTS.md, SPIKE_TOOLKIT_SUSPE
 Progress (2026-12-16; Phase 1 is not complete):
 - Steps 1–6 implemented and approved. A pre-Toolkit review added async supervision, `HybridUIRoot.ShutdownAsync` and the central frame driver (`IUIBackend.Advance`).
 - Spike 7a completed; ADR-0009 accepted 2026-12-17 (architecture only). Draw calls, CPU time, Canvas/panel drawing order and 2022.3 mesh generation were not measurable in batchmode and need interactive profiling.
-- Step 7b (Toolkit backend) pending; starts after review of `HybridUIRootDestructionTests`. Phase 2 does not start until both backends pass their independent and combined integration tests.
-- Step 8 (hybrid integration and release) pending.
+- Root-destruction gate reviewed. Step 7b (Toolkit backend) implemented and passing on both versions (Toolkit only); awaiting review. Combined uGUI + Toolkit tests belong to step 8. Phase 2 does not start until both backends pass their independent and combined integration tests.
+- Step 8 (hybrid integration and release) pending; includes the manual verification scene and checklist (added 2026-12-17).
 - Root-destruction gate (2026-12-17): `HybridUIRootDestructionTests` 6/6 on both versions; awaiting review.
 - Latest tests: Unity 6 EditMode 229/229; 2022.3 copy 229 passed, 6 skipped (explicit spike). Results in `Documentation/Technical/COMPATIBILITY.md` and `TEST_RESULTS.md`.
 1. **Project skeleton and rule tests.** Unity 6 project at the repository root, `Assets/HybridUI/` module folders with READMEs, `SourceRuleTests` (no asmdefs, folder boundaries, no runtime reflection or `Find*`, with self-tests of the rules), `run-tests.sh`, `run-compat.sh`. Exit: zero compile errors and all EditMode tests passing on Unity 6 and on the 2022.3 copy.
@@ -91,6 +91,9 @@ Progress (2026-12-16; Phase 1 is not complete):
    - 7a also measures how uGUI Canvas and Toolkit panel sort orders interleave (drawing and input) on both versions.
    - 7b Backend: layer `UIDocument`+`PanelSettings`, `ILayerHost` attach/detach in the layer container, `ToolkitView`, `VisualTreeAsset` view factory (instantiate once per view) with CacheOne, fade transition, `WithToolkitView` registration. Exit: the same PlayMode tests as uGUI, plus "reuse and show/hide do not re-instantiate".
 8. **Hybrid and release.** Multi-backend screen (one controller, two views) tested on each backend and with both installed; Unity 6 run and 2022.3 compatibility run; TEST_RESULTS.md, COMPATIBILITY.md, ARCHITECTURE.md and CHANGELOG.md updated; version 0.1.0.
+   - Manual verification scene `Assets/HybridUI/Samples/HybridVerification.unity`: a baked root with both backends; one confirm screen and one dialog, each with a uGUI prefab and a UXML view on the same controller. Controls: backend switch (uGUI / Toolkit / auto), Open, Complete, Dismiss, Cancel lifetime, Destroy root; a panel showing handle state, result and the `DecisionReport`. Built by an editor baker (runtime code builds no GameObjects); sample code may use only public APIs and stays out of runtime folders.
+   - `Documentation/Guides/MANUAL_VERIFICATION.md`: a step-by-step checklist with the expected result per step, covering what batchmode cannot: real pointer and keyboard input, fades on screen, Canvas/panel drawing and input order, and Profiler / Frame Debugger checks. Results are recorded in TEST_RESULTS.md only when someone has run them.
+   - Not a tutorial or a polished demo: those stay in Phases 4–5.
 
 ## Performance work in Phase 1 (rules, not claims)
 Followed from step 1: no reflection after startup, lookups only at bind time, no `Update` in views, subscriptions only through context bags or bind/unbind, one Canvas per uGUI instance, one clone per Toolkit instance, CacheOne at most. Tests check the rules that are testable (listener counts, clone counts, no `Activator`). Allocation and frame-time numbers are Phase 3 measurements; Phase 1 makes no performance claim.

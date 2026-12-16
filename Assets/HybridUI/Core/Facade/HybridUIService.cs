@@ -80,7 +80,7 @@ namespace HybridUI.Core
             UIInstanceId id = new UIInstanceId(++m_LastInstanceId);
             IUIBackend backend = m_Backends[(int)decision.Backend.Value];
             UIInstance<TData, TResult> instance = new UIInstance<TData, TResult>(
-                id, definition, options, decision, backend, m_Runtime, owner, registration.CreateController, data, lifetime);
+                id, definition, options, decision, backend, m_Runtime, owner, registration.CreateController, registration.GetViewCreator(backend.Kind), data, lifetime);
             return instance.Start();
         }
 

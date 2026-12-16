@@ -33,7 +33,8 @@ namespace HybridUI.UGUI
             }
         }
 
-        public Task<IUIView> LeaseAsync(UIDefinition definition, CancellationToken cancellation)
+        // uGUI views come from the prefab, so createView is not used.
+        public Task<IUIView> LeaseAsync(UIDefinition definition, Func<IUIView> createView, CancellationToken cancellation)
         {
             cancellation.ThrowIfCancellationRequested();
             if (m_Pool.TryGetValue(definition, out UGUIView pooled))

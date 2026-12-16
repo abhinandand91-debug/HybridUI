@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="content" picking-mode="Ignore" style="flex-grow: 1;">
+        <ui:Label name="label" text="" />
+        <ui:Button name="button" text="OK" style="width: 200px; height: 80px;" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -19,6 +19,7 @@ namespace HybridUI.Core
         private readonly UIScope m_OwnerScope;
         private readonly UIScope m_Children;
         private readonly Func<IUIController<TData, TResult>> m_ControllerFactory;
+        private readonly Func<IUIView> m_CreateView;
         private readonly TData m_Data;
         private readonly CancellationToken m_CallerLifetime;
         private readonly CancellationTokenSource m_Lifetime = new CancellationTokenSource();
@@ -70,6 +71,7 @@ namespace HybridUI.Core
             UIRuntime runtime,
             UIScope ownerScope,
             Func<IUIController<TData, TResult>> controllerFactory,
+            Func<IUIView> createView,
             TData data,
             CancellationToken lifetime)
         {
@@ -82,6 +84,7 @@ namespace HybridUI.Core
             m_OwnerScope = ownerScope;
             m_Children = new UIScope(UIScopeId.ForInstance(id), ownerScope.Directory);
             m_ControllerFactory = controllerFactory;
+            m_CreateView = createView;
             m_Data = data;
             m_CallerLifetime = lifetime;
             Handle = new UIHandle<TResult>(this);
@@ -337,7 +340,7 @@ namespace HybridUI.Core
         {
             try
             {
-                IUIView view = await m_Backend.Views.LeaseAsync(m_Definition, m_Lifetime.Token);
+                IUIView view = await m_Backend.Views.LeaseAsync(m_Definition, m_CreateView, m_Lifetime.Token);
                 if (view == null)
                 {
                     throw new InvalidOperationException("View factory returned no view for '" + m_Definition.Id + "'.");

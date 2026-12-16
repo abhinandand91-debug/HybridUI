@@ -3,6 +3,16 @@
 Notable changes per implementation step. Format: Keep a Changelog.
 
 ## [Unreleased]
+### Added (step 7b, Toolkit backend)
+- `ToolkitView` (plain class: `OnCreated` once, `OnBind`, `OnUnbind`), `WithToolkitView(() => new MyView())`, `ToolkitBackendRoot`, and the editor command GameObject > HybridUI > Bake Toolkit Layers. The command creates one `UIDocument` per layer and one `PanelSettings` asset per layer, copied from a template and sorted by the layer order.
+- Toolkit view factory: the UXML is cloned once per view; CacheOne pooling. Fade transition on `style.opacity`, advanced by `IUIBackend.Advance`.
+- Capabilities: Hide and BlockInput Supported, PreserveLayoutWhenHidden Unsupported, suspension Unmeasured.
+- Tests: `ToolkitBackendTests` (13 EditMode), `ToolkitPlayModeTests` (8 Play Mode, Toolkit only).
+
+### Changed (step 7b)
+- **Breaking for custom view factories:** `IUIViewFactory.LeaseAsync(definition, createView, cancellation)` receives the registered view delegate.
+- The uGUI baker's child and component helpers moved to `Editor/BakerUtility` (no behaviour change).
+
 ### Added (root destruction gate)
 - `HybridUIRootDestructionTests` (Play Mode, 6): destroying the HybridUIRoot GameObject with a visible, opening or closing screen, a child dialog, pooled views, and running fades.
 

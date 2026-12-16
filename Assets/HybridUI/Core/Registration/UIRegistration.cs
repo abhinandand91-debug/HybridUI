@@ -29,12 +29,14 @@ namespace HybridUI.Core
         // Null until the catalog has been validated successfully.
         public UIDefinition Definition { get; private set; }
 
-        // Per backend: the view type declared by WithUGUIView/WithToolkitView and a check of the definition's
-        // asset for it, returning a problem description or null. Called only by Validate.
+        // Per backend: the view type declared by WithUGUIView/WithToolkitView, a check of the definition's asset
+        // for it (a problem description or null, called only by Validate), and an optional view delegate for
+        // backends whose views are plain classes (Toolkit, ADR-0002).
         private readonly Type[] m_ViewTypes = new Type[2];
         private readonly Func<Object, string>[] m_ViewChecks = new Func<Object, string>[2];
+        private readonly Func<IUIView>[] m_ViewCreators = new Func<IUIView>[2];
 
-        internal void AddViewCheck(UIBackendKind backend, Type viewType, Func<Object, string> check)
+        internal void AddViewCheck(UIBackendKind backend, Type viewType, Func<Object, string> check, Func<IUIView> createView = null)
         {
             if (m_ViewTypes[(int)backend] != null)
             {
@@ -43,6 +45,13 @@ namespace HybridUI.Core
 
             m_ViewTypes[(int)backend] = viewType;
             m_ViewChecks[(int)backend] = check;
+            m_ViewCreators[(int)backend] = createView;
+        }
+
+        // Null when the backend's views need no delegate (uGUI) or no view was declared.
+        internal Func<IUIView> GetViewCreator(UIBackendKind backend)
+        {
+            return m_ViewCreators[(int)backend];
         }
 
         internal bool TryGetViewCheck(UIBackendKind backend, out Type viewType, out Func<Object, string> check)

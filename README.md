@@ -13,11 +13,11 @@ Phase 1 (Core infrastructure) is in progress; it is **not complete**.
 |---|---|
 | 1–6: skeleton, catalog, resolvers, lifecycle, scopes and facade, uGUI backend | implemented, tested, approved |
 | 7a: Toolkit spike | completed; findings in `Documentation/Technical/SPIKE_TOOLKIT_SUSPENSION.md` |
-| Gate: root-destruction Play Mode tests | implemented, passing on both versions; awaiting review |
-| 7b: Toolkit backend | pending (ADR-0009 accepted 2026-12-17; starts after review of the root-destruction tests) |
+| Gate: root-destruction Play Mode tests | implemented, passing on both versions, reviewed |
+| 7b: Toolkit backend | implemented, passing on both versions; awaiting review |
 | 8: hybrid integration and release | pending |
 
-Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 229/229 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 229 passed, 0 failed, 6 skipped (the explicit Toolkit spike). Both include the root-destruction Play Mode suite. Play Mode tests run inside the EditMode suite (ADR-0008).
+Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 250/250 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 250 passed, 0 failed, 6 skipped (the explicit Toolkit spike). Both include the root-destruction and Toolkit Play Mode suites. Play Mode tests run inside the EditMode suite (ADR-0008).
 
 Phase 1 delivers working **screen and dialog** presentation with typed data and results. Popups, HUD, notifications and alerts arrive with their policies in Phase 2; their APIs are not exposed before then.
 

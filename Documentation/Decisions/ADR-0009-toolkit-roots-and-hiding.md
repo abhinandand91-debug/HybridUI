@@ -33,7 +33,7 @@ ADR-0005 left the Toolkit view-owned root type and the Toolkit capability entrie
 | `PreserveLayoutWhenHidden` | Unsupported | layout collapses to width 0 with `display = None`; measured on both versions |
 | `PreserveStateWhenSuspended` | Unmeasured | state kept on Unity 6, ScrollView offset reset on 2022.3; no suspension mechanism chosen (Phase 3) |
 | `SuspendRendering` | Unmeasured | no draw-call evidence; mesh evidence on Unity 6 only |
-| `BlockInput` | Unmeasured until a 7b test | not covered by the spike |
+| `BlockInput` | Supported (7b) | not covered by the spike; `ToolkitPlayModeTests.HiddenOrNonInteractableRoots_AreNotPicked` shows `panel.Pick` returns the blocker, not the button, on both versions |
 
 No declaration claims more than the evidence shows.
 
@@ -42,6 +42,12 @@ No declaration claims more than the evidence shows.
 - Unity 2022.3.62f3: element state, picking, allocation and geometry changes observed. Mesh generation is **unmeasured**, because UI Toolkit did not repaint in batchmode even while visible.
 - Both versions: work while detached (`RemoveFromHierarchy`) or while the document is disabled was **not exercised**, because the probe was unreachable.
 - Both versions: CPU time, draw calls, GPU time and Canvas/panel drawing order are **unmeasured**. They need interactive profiling (Profiler and Frame Debugger).
+
+## Implementation notes (step 7b, 2026-12-17)
+- Non-interactable = a transparent, full-size blocker element as the view tree's last child (`pickingMode = Position`), not `SetEnabled(false)`, so controls keep their normal look during fades. The blocker also stops pointer input to elements of the same panel below the view; uGUI's non-interactable views let it through. The view container itself is `PickingMode.Ignore`.
+- Views in one layer stack by attach order inside the layer document; the layer `RenderOrder` is the panel's `sortingOrder`, set by the baker.
+- Getting the view delegate to the factory needed one Core change: `IUIViewFactory.LeaseAsync` takes the registered `Func<IUIView>` (null for uGUI).
+- Verified Toolkit only. Pointer blocking was checked with `IPanel.Pick`, not with real input events; cross-panel and Canvas/panel blocking and drawing order are step-8 integration tests.
 
 ## Consequences
 - ADR-0005's contracts stay as they are; only the Toolkit owned-root type is fixed.

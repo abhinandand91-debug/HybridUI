@@ -2,6 +2,18 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Step 7b, Toolkit backend
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| `Tools/run-tests.sh EditMode` (Unity 6000.3.10f1) | 250 | 250 | 0 | 0 (explicit spike not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 256 | 250 | 0 | 6 (explicit spike) | 0 / 0 |
+
+New suites, with only the Toolkit backend installed:
+- `Toolkit/ToolkitBackendTests` (13): baker (one document and PanelSettings per layer, sorting order = layer order, re-bake adds nothing, layer asset copied from template once then kept); factory (one UXML clone per view, reuse, CacheOne, release, missing delegate, non-UXML asset); catalog check; render root display and blocker; fade advance and snap; backend advance; capabilities.
+- `PlayMode/ToolkitPlayModeTests` (8): typed show/complete/reuse; no listeners after unbind; failure during bind destroys the view; close during show fade; picking (`IPanel.Pick`) of visible, non-interactable and hidden roots; three presentations make one UXML clone; lifetime cancellation cleans up and pools; root destruction closes with ClosedByOwner and clears the pool without errors.
+
+No mutation probe was run for this step.
+
 ## 2026-12-17 — Root destruction gate
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
 |---|---|---|---|---|---|

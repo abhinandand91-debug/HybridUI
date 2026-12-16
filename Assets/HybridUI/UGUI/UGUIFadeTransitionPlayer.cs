@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace HybridUI.UGUI
 {
-    // Plays "none" and "fade" by CanvasGroup alpha. Fades are advanced by UGUIBackendRoot.Update with unscaled
+    // Plays "none" and "fade" by CanvasGroup alpha. Fades are advanced by HybridUIRoot (UGUIBackend.Advance) with unscaled
     // time; starting or finishing a fade allocates, advancing does not.
     internal sealed class UGUIFadeTransitionPlayer : IUITransitionPlayer
     {

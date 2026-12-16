@@ -34,7 +34,7 @@ namespace HybridUI.Tests
 
         public FakeView LastCreated { get; private set; }
 
-        public Task<IUIView> LeaseAsync(UIDefinition definition, CancellationToken cancellation)
+        public Task<IUIView> LeaseAsync(UIDefinition definition, Func<IUIView> createView, CancellationToken cancellation)
         {
             Leases++;
             m_Log.Add("Lease");

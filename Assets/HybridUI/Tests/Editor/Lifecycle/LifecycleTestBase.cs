@@ -65,7 +65,7 @@ namespace HybridUI.Tests
                 new PolicyDecision<TransitionId>(new TransitionId("fade"), PolicySource.BuiltInDefault));
             UIRuntime runtime = new UIRuntime(m_Ticks, m_Groups, null);
             UIInstanceId id = new UIInstanceId(m_NextId++);
-            return new UIInstance<string, int>(id, m_Definition, default, decision, m_Backend, runtime, m_RootScope, factory, "data", lifetime);
+            return new UIInstance<string, int>(id, m_Definition, default, decision, m_Backend, runtime, m_RootScope, factory, null, "data", lifetime);
         }
 
         private protected UIHandle<int> Show(RecordingController controller, CancellationToken lifetime = default, PoolingPolicy pooling = PoolingPolicy.Destroy)

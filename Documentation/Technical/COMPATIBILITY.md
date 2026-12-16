@@ -2,6 +2,9 @@
 
 Only configurations listed here with a recorded run are claimed.
 
+## Phase 1 step 7b (Toolkit backend), 2026-12-17
+Unity 6000.3.10f1: EditMode 250/250, including `ToolkitBackendTests` 13/13 and `ToolkitPlayModeTests` 8/8. Unity 2022.3.62f3 copy: 250 passed, 0 failed, 6 skipped (explicit spike), with the same Toolkit suites passing. Toolkit only (no uGUI backend installed). Not tested: uGUI and Toolkit together (step 8), real pointer events (picking was checked with `IPanel.Pick`), drawing, performance, player builds.
+
 ## Root destruction gate, 2026-12-17
 Unity 6000.3.10f1: EditMode 229/229, including `HybridUIRootDestructionTests` 6/6. Unity 2022.3.62f3 copy: 229 passed, 0 failed, 6 skipped (explicit spike), destruction suite 6/6. In both versions Unity destroyed some child components (a view's CanvasGroup) before `HybridUIRoot.OnDestroy` ran, so the code must not assume an order. Not tested: application quit and exiting Play Mode while a release is still in progress.
 

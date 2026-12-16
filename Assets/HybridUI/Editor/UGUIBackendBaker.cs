@@ -17,6 +17,7 @@ namespace HybridUI.Editor
         private const string BackendName = "uGUI";
         private const string PoolName = "Pool";
         private const string LayerPrefix = "Layer ";
+        private const string UndoName = "Bake uGUI Layers";
 
         [MenuItem(MenuPath, false, 10)]
         private static void BakeSelected()
@@ -37,10 +38,10 @@ namespace HybridUI.Editor
 
         public static UGUIBackendRoot Bake(HybridUIRoot root, bool recordUndo)
         {
-            HybridUISettings settings = ReadSettings(root);
-            Transform backendTransform = GetOrCreateChild(root.transform, BackendName, recordUndo);
-            UGUIBackendRoot backendRoot = GetOrAddComponent<UGUIBackendRoot>(backendTransform.gameObject, recordUndo);
-            Transform pool = GetOrCreateChild(backendTransform, PoolName, recordUndo);
+            HybridUISettings settings = BakerUtility.ReadSettings(root);
+            Transform backendTransform = BakerUtility.GetOrCreateChild(root.transform, BackendName, true, recordUndo, UndoName);
+            UGUIBackendRoot backendRoot = BakerUtility.GetOrAddComponent<UGUIBackendRoot>(backendTransform.gameObject, recordUndo);
+            Transform pool = BakerUtility.GetOrCreateChild(backendTransform, PoolName, true, recordUndo, UndoName);
             pool.gameObject.SetActive(false);
 
             List<UGUILayer> layers = new List<UGUILayer>();
@@ -49,26 +50,15 @@ namespace HybridUI.Editor
                 layers.Add(new UGUILayer(layer.Id.Value, BakeLayer(backendTransform, layer, recordUndo)));
             }
 
-            WarnAboutUnknownLayers(backendTransform, layers);
+            BakerUtility.WarnAboutUnknownLayers(backendTransform, LayerPrefix, childName => layers.Exists(layer => LayerPrefix + layer.Id == childName));
             WriteBackendRoot(backendRoot, layers, pool);
             return backendRoot;
         }
 
-        private static HybridUISettings ReadSettings(HybridUIRoot root)
-        {
-            HybridUISettings settings = new SerializedObject(root).FindProperty("m_Settings").objectReferenceValue as HybridUISettings;
-            if (settings == null)
-            {
-                throw new InvalidOperationException("HybridUIRoot '" + root.name + "' has no HybridUISettings; assign them before baking.");
-            }
-
-            return settings;
-        }
-
         private static Canvas BakeLayer(Transform backendTransform, LayerDefinition layer, bool recordUndo)
         {
-            Transform layerTransform = GetOrCreateChild(backendTransform, LayerPrefix + layer.Id.Value, recordUndo);
-            Canvas canvas = GetOrAddComponent<Canvas>(layerTransform.gameObject, recordUndo);
+            Transform layerTransform = BakerUtility.GetOrCreateChild(backendTransform, LayerPrefix + layer.Id.Value, true, recordUndo, UndoName);
+            Canvas canvas = BakerUtility.GetOrAddComponent<Canvas>(layerTransform.gameObject, recordUndo);
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = layer.Order.Value;
             return canvas;
@@ -88,56 +78,6 @@ namespace HybridUI.Editor
 
             serialized.FindProperty("m_PoolContainer").objectReferenceValue = pool;
             serialized.ApplyModifiedProperties();
-        }
-
-        private static void WarnAboutUnknownLayers(Transform backendTransform, List<UGUILayer> layers)
-        {
-            for (int childIndex = 0; childIndex < backendTransform.childCount; childIndex++)
-            {
-                string childName = backendTransform.GetChild(childIndex).name;
-                if (childName.StartsWith(LayerPrefix, StringComparison.Ordinal) && !layers.Exists(layer => LayerPrefix + layer.Id == childName))
-                {
-                    Debug.LogWarning("HybridUI: '" + childName + "' is not a layer in HybridUISettings; it was left in place. Delete it if it is no longer used.");
-                }
-            }
-        }
-
-        private static Transform GetOrCreateChild(Transform parent, string childName, bool recordUndo)
-        {
-            for (int childIndex = 0; childIndex < parent.childCount; childIndex++)
-            {
-                Transform child = parent.GetChild(childIndex);
-                if (child.name == childName)
-                {
-                    return child;
-                }
-            }
-
-            GameObject created = new GameObject(childName, typeof(RectTransform));
-            created.transform.SetParent(parent, false);
-            if (recordUndo)
-            {
-                Undo.RegisterCreatedObjectUndo(created, "Bake uGUI Layers");
-            }
-
-            return created.transform;
-        }
-
-        private static TComponent GetOrAddComponent<TComponent>(GameObject target, bool recordUndo)
-            where TComponent : Component
-        {
-            TComponent component = target.GetComponent<TComponent>();
-            if (component != null)
-            {
-                return component;
-            }
-
-            if (recordUndo)
-            {
-                return Undo.AddComponent<TComponent>(target);
-            }
-
-            return target.AddComponent<TComponent>();
         }
     }
 }

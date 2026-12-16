@@ -141,7 +141,7 @@ namespace HybridUI.Tests
             plain.transform.SetParent(m_Rig.Templates, false);
             UIDefinition definition = m_Rig.Definition("ugui.plain", UICategory.Dialog, plain);
 
-            Assert.Throws<InvalidOperationException>(() => m_Rig.Backend.Views.LeaseAsync(definition, CancellationToken.None));
+            Assert.Throws<InvalidOperationException>(() => m_Rig.Backend.Views.LeaseAsync(definition, null, CancellationToken.None));
 
             Assert.That(m_Rig.Pool.childCount, Is.EqualTo(0));
         }
@@ -311,7 +311,7 @@ namespace HybridUI.Tests
 
         private TestUGUIView Lease(UIDefinition definition)
         {
-            return (TestUGUIView)m_Rig.Backend.Views.LeaseAsync(definition, CancellationToken.None).Result;
+            return (TestUGUIView)m_Rig.Backend.Views.LeaseAsync(definition, null, CancellationToken.None).Result;
         }
     }
 }
