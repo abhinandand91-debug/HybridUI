@@ -51,6 +51,14 @@ namespace HybridUI.Core
             }
         }
 
+        public bool IsShuttingDown
+        {
+            get
+            {
+                return m_Shutdown != null;
+            }
+        }
+
         public IHybridUI ForScope(UIScope scope)
         {
             return new ScopedHybridUI(this, scope);

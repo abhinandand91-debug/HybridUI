@@ -2,6 +2,25 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Root destruction gate
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| `Tools/run-tests.sh EditMode` (Unity 6000.3.10f1) | 229 | 229 | 0 | 0 (explicit spike not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 235 | 229 | 0 | 6 (explicit spike) | 0 / 0 |
+| `HybridUIRootDestructionTests` only, before the fixes (Unity 6) | 6 | 3 | 3 | 0 | 0 / 0 |
+| Mutation probe (Unity 6): hide snap and fade null check removed | 229 | 227 | 2 (expected) | 0 | 0 / 0 |
+
+New suite: `PlayMode/HybridUIRootDestructionTests` 6 (enter Play Mode; `Object.Destroy(root.gameObject)`; no `ShutdownAsync` before destruction; every Error/Exception/Assert log captured and asserted empty; `LogAssert.NoUnexpectedReceived`).
+- Visible screen: ClosedByOwner, handle completes, lifetime token cancelled, visible and lifetime subscriptions disposed, `OnDestroyed` once, view GameObject destroyed.
+- Opening screen (show fade running): ClosedByOwner, `Presented` and `Result` complete, Destroyed, not left in the instance directory, view destroyed.
+- Closing screen (hide fade running after `Close(42)`): first outcome kept (Completed, 42), `OnUnbinding` and `OnDestroyed` once each.
+- Child dialog: parent and child ClosedByOwner, child destroyed before parent.
+- Pooled views: pool entries cleared (`PooledCount` 0); the pooled view and the pool container GameObjects are destroyed.
+- Running hide and show fades: both handles complete (Dismissed, ClosedByOwner); no active fades remain over the following frames; no destroyed-object access.
+- Every test then checks: the root GameObject is destroyed; calling `ShutdownAsync` afterwards returns the finished task (RanToCompletion), and the same task again; `Dismiss` on the finished handle returns false.
+
+Before the fixes, three tests failed. Closing and running-fade timed out: the hide fade was never snapped, so the handle never completed. Opening hit the unexpected "destroyed outside HybridUI" warning.
+
 ## 2026-12-16 — Pre-Toolkit review (async supervision, frame driver)
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
 |---|---|---|---|---|---|

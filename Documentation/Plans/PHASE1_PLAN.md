@@ -75,10 +75,11 @@ Documentation/Technical/  COMPATIBILITY.md, TEST_RESULTS.md, SPIKE_TOOLKIT_SUSPE
 
 Progress (2026-12-16; Phase 1 is not complete):
 - Steps 1–6 implemented and approved. A pre-Toolkit review added async supervision, `HybridUIRoot.ShutdownAsync` and the central frame driver (`IUIBackend.Advance`).
-- Spike 7a completed; ADR-0009 proposed. Draw calls, CPU time, Canvas/panel drawing order and 2022.3 mesh generation were not measurable in batchmode and need interactive profiling.
-- Step 7b (Toolkit backend) pending, waiting for approval of ADR-0009.
+- Spike 7a completed; ADR-0009 accepted 2026-12-17 (architecture only). Draw calls, CPU time, Canvas/panel drawing order and 2022.3 mesh generation were not measurable in batchmode and need interactive profiling.
+- Step 7b (Toolkit backend) pending; starts after review of `HybridUIRootDestructionTests`. Phase 2 does not start until both backends pass their independent and combined integration tests.
 - Step 8 (hybrid integration and release) pending.
-- Latest tests: Unity 6 EditMode 223/223; 2022.3 copy 223 passed, 6 skipped (explicit spike). Results in `Documentation/Technical/COMPATIBILITY.md` and `TEST_RESULTS.md`.
+- Root-destruction gate (2026-12-17): `HybridUIRootDestructionTests` 6/6 on both versions; awaiting review.
+- Latest tests: Unity 6 EditMode 229/229; 2022.3 copy 229 passed, 6 skipped (explicit spike). Results in `Documentation/Technical/COMPATIBILITY.md` and `TEST_RESULTS.md`.
 1. **Project skeleton and rule tests.** Unity 6 project at the repository root, `Assets/HybridUI/` module folders with READMEs, `SourceRuleTests` (no asmdefs, folder boundaries, no runtime reflection or `Find*`, with self-tests of the rules), `run-tests.sh`, `run-compat.sh`. Exit: zero compile errors and all EditMode tests passing on Unity 6 and on the 2022.3 copy.
 2. **Catalog and assets.** Enums (`UICategory`, `UIBackendKind`, `UIState`), `UINone`, `IUIController<TData,TResult>`, `UIDefinitionId`, `UIDefinition`, `UIViewAsset`, `UIRegistry`, `UICatalog` with factory delegates, `UIRegistration`, startup validation (`UICatalogValidation`, `UICatalogProblem`). `UIProfile` and `HybridUISettings` move to step 3, where their fields are first read (creating them empty here would be placeholders). Exit: EditMode tests for lookup by `Type`, id format and uniqueness, missing and duplicate registrations, the same `Type` registered twice, same-`Type.Name` controllers in two namespaces and in a second assembly (`Tests/Fixtures/`, Assembly-CSharp), no instantiation on registration, and the runtime source scan for `Type.GetType`/`Activator`/`Assembly.Load`.
 3. **Policy resolvers and explanations.** `UIProfile` and `HybridUISettings` assets with the fields the resolvers read; `PolicyDecision<T>`, distinct priority types, backend resolver (8 inputs, strict overrides), layer, input (basic), pooling, transition resolvers, `DecisionReport`. Exit: one test per rule and per exclusion reason, determinism test, strict-override failure tests.
@@ -110,13 +111,13 @@ Followed from step 1: no reflection after startup, lookups only at bind time, no
 | ADR | Decision |
 |---|---|
 | 0001 | superseded by ADR-0008 (one Unity 6 project, Assets only, no asmdefs) |
-| 0002 rev 2 | controller/view/factory/context responsibilities; single- and multi-backend shapes; delegate factories, no runtime reflection |
+| 0002 rev 2 accepted | controller/view/factory/context responsibilities; single- and multi-backend shapes; delegate factories, no runtime reflection |
 | 0003 rev 2 | `Task<UIResult<T>>`, statuses not exceptions, lifetime vs wait token, cancellation table |
 | 0004 new | 11-state table-driven lifecycle, 7 enabled in Phase 1 |
 | 0005 new | render roots (owned/shared), groups, capabilities; Toolkit spike before backend |
 | 0006 new | independent policy decisions, distinct priority types, strict backend precedence |
 | 0007 new | scopes, parent-child ownership, single guarded cleanup path |
 | 0008 accepted | one Unity 6 project, all code in `Assets/HybridUI/`, no asmdefs; boundaries enforced by `SourceRuleTests`; 2022.3 checked on a copy |
-| 0009 proposed | Toolkit view roots are `TemplateContainer`s under one `UIDocument` per layer; hide by `display:none`; detach by `RemoveFromHierarchy`; Toolkit capabilities; input-only Canvas/panel ordering claim |
+| 0009 accepted | Toolkit view roots are `TemplateContainer`s under one `UIDocument` per layer; hide by `display:none`; detach by `RemoveFromHierarchy`; Toolkit capabilities; input-only Canvas/panel ordering claim |
 
 Revision 2.1 amends 0001–0007 without changing these decisions; see PHASE1_REVISION2_SUMMARY.md.

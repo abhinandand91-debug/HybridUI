@@ -2,6 +2,9 @@
 
 Only configurations listed here with a recorded run are claimed.
 
+## Root destruction gate, 2026-12-17
+Unity 6000.3.10f1: EditMode 229/229, including `HybridUIRootDestructionTests` 6/6. Unity 2022.3.62f3 copy: 229 passed, 0 failed, 6 skipped (explicit spike), destruction suite 6/6. In both versions Unity destroyed some child components (a view's CanvasGroup) before `HybridUIRoot.OnDestroy` ran, so the code must not assume an order. Not tested: application quit and exiting Play Mode while a release is still in progress.
+
 ## Pre-Toolkit review, 2026-12-16
 Unity 6000.3.10f1: EditMode 223/223. Unity 2022.3.62f3 copy: 223 passed, 0 failed, 6 skipped (explicit spike). No behaviour differences found between versions in the new tests. `CancellationTokenSource` disposal while its own `Cancel` is running (release finishing inside a cancel callback) worked on both versions' Mono runtimes. That was observed in tests, not guaranteed by documentation.
 

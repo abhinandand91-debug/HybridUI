@@ -68,6 +68,14 @@ Every close, cancellation, failure, scene unload, owner closure and root teardow
 - Snapping the show transition (`CancellationTokenSource.Cancel`) is guarded. An error raised after the result already completed, for example by a snap callback that ends the transition and then throws, is logged only.
 - `UIScope.ReleaseAllAsync` never faults: a throwing close is logged and the rest are released. Root shutdown (`HybridUIRoot.ShutdownAsync`) runs every step, then faults with an `AggregateException` of the errors.
 
+## Implementation notes (root destruction, 2026-12-17)
+- An owner close (parent, scope, scene or root teardown) that arrives while the hide transition runs now snaps that transition. The latched outcome is unchanged and the request still returns false. Before this change, a root destroyed mid-fade left the release waiting on a fade that nothing advanced, so the handle never completed. `ShutdownAsync` and `CloseScope` also no longer wait for a running hide fade, which matches "owner closes have no transitions".
+- The destroyed-view check runs at release start and again after each await (children, hide transition). During root teardown a view destroyed with the root is expected, so no warning is logged.
+- **`OnDestroy` limitations** (best-effort path; `ShutdownAsync` is the awaitable one):
+  - Unity destroys the root's children (layer Canvases, views, pool) in the same pass, sometimes before `HybridUIRoot.OnDestroy` runs. Release then skips view `Unbind`, detach and return for those views (view lost). `OnUnbinding`, `OnDestroyed` and both subscription bags still run, and the GameObjects are destroyed by Unity, not by the view factory.
+  - Release continues on the following frames through Unity's synchronization context. In tests every handle completed within the 5 s wait, usually within a frame or two. If the player quits or Play Mode exits before then, completion is not guaranteed; quitting was not tested.
+  - Nothing can await `OnDestroy`, so a shutdown that faults is logged (`UITasks.Forget`), never thrown.
+
 ## Consequences
 - No orphaned dialogs: every instance has exactly one owner and children go first.
 - A pooled view never carries a previous instance's controller, context, outcome, subscriptions or scope.

@@ -1,6 +1,6 @@
 # ADR-0009: UI Toolkit view roots, hiding mechanism and capabilities
 
-- Status: proposed (from spike 7a, 2026-12-16; evidence claims corrected 2026-12-16; awaiting approval before step 7b)
+- Status: accepted 2026-12-17 as the Toolkit backend architecture (from spike 7a, 2026-12-16; evidence claims corrected 2026-12-16). The approval covers the architecture only, not unverified claims about cross-backend input blocking, drawing order or performance; those need integration testing.
 - Date: 2026-12-16
 - Deciders: Abhinandan
 - Evidence: `Documentation/Technical/SPIKE_TOOLKIT_SUSPENSION.md`
@@ -25,6 +25,17 @@ ADR-0005 left the Toolkit view-owned root type and the Toolkit capability entrie
 | `UIDocument` per view, hide by disabling it | one component toggle | rebuilds the tree, loses all state, null root while disabled (measured) |
 | `visible = false` for hide | keeps all state and layout | geometry kept changing on every dirtied frame while hidden (observed on both versions; cost unmeasured) |
 | **`display = None` for hide (chosen)** | no geometry changes while hidden (observed on both versions); no mesh regeneration while hidden (measured on Unity 6 only; unmeasured on 2022.3); blocks picking; keeps element identity | collapses layout; 2022.3 resets ScrollView offset (irrelevant in Phase 1, where Hidden is followed by pool or destroy); CPU and GPU cost unmeasured |
+
+## Capability check against the spike (2026-12-17)
+| Capability | Declared | Spike evidence |
+|---|---|---|
+| `Hide` | Supported | `display = None`: element hidden, layout collapsed, not picked; measured on both versions |
+| `PreserveLayoutWhenHidden` | Unsupported | layout collapses to width 0 with `display = None`; measured on both versions |
+| `PreserveStateWhenSuspended` | Unmeasured | state kept on Unity 6, ScrollView offset reset on 2022.3; no suspension mechanism chosen (Phase 3) |
+| `SuspendRendering` | Unmeasured | no draw-call evidence; mesh evidence on Unity 6 only |
+| `BlockInput` | Unmeasured until a 7b test | not covered by the spike |
+
+No declaration claims more than the evidence shows.
 
 ## Evidence limits
 - Unity 6000.3.10f1: element state, picking, allocation of the hide/show calls and geometry changes observed. Mesh generation measured with a probe for `display` and `visible` only.

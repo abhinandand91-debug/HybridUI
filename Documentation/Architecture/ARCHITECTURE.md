@@ -1,6 +1,6 @@
 # HybridUI architecture
 
-Status: revision 2.4 (2026-12-16; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review). Implemented: Phase 1 steps 1–6. Spike 7a completed. Pending: step 7b (Toolkit backend, ADR-0009 proposed) and step 8 (hybrid integration). Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 proposed; ADR-0003 to ADR-0008 accepted; ADR-0009 proposed). *(Phase n)* marks parts designed now and built later.
+Status: revision 2.4 (2026-12-16; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review). Implemented: Phase 1 steps 1–6. Spike 7a completed. Pending: step 7b (Toolkit backend, ADR-0009 accepted) and step 8 (hybrid integration). Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 to ADR-0009 accepted). *(Phase n)* marks parts designed now and built later.
 
 ## 1. Flow of a request
 ```

@@ -1,6 +1,6 @@
 # ADR-0002: Controllers, views, factories, UIContext and ticking
 
-- Status: proposed (revision 2.3: file layout per ADR-0008)
+- Status: accepted 2026-12-17 (revision 2.3: file layout per ADR-0008). The controller/view/factory split is implemented in steps 4–6 and followed by the uGUI backend.
 - Date: 2026-12-16
 - Deciders: Abhinandan
 

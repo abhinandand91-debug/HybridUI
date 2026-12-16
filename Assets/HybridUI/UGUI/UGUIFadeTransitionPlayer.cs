@@ -60,8 +60,8 @@ namespace HybridUI.UGUI
                 ActiveFade fade = m_Active[fadeIndex];
                 fade.Elapsed += unscaledDeltaTime;
                 float progress = Mathf.Clamp01(fade.Elapsed / m_Seconds);
-                fade.Group.alpha = Mathf.Lerp(fade.Start, fade.Target, progress);
-                if (progress >= 1f)
+                bool groupAlive = TrySetAlpha(fade, Mathf.Lerp(fade.Start, fade.Target, progress));
+                if (progress >= 1f || !groupAlive)
                 {
                     m_Active.RemoveAt(fadeIndex);
                     m_Finished.Add(fade);
@@ -84,8 +84,21 @@ namespace HybridUI.UGUI
                 return;
             }
 
-            fade.Group.alpha = fade.Target;
+            TrySetAlpha(fade, fade.Target);
             Complete(fade);
+        }
+
+        // A view destroyed with its root (for example when the HybridUIRoot GameObject is destroyed) ends its fade
+        // without touching the destroyed CanvasGroup. False if the group is gone.
+        private static bool TrySetAlpha(ActiveFade fade, float alpha)
+        {
+            if (fade.Group == null)
+            {
+                return false;
+            }
+
+            fade.Group.alpha = alpha;
+            return true;
         }
 
         private static void Complete(ActiveFade fade)

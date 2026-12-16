@@ -27,6 +27,7 @@ namespace HybridUI.Core
 
         private CancellationTokenRegistration m_CallerRegistration;
         private CancellationTokenSource m_ShowTransition;
+        private CancellationTokenSource m_HideTransition;
         private IUIControllerHooks<TData, TResult> m_Controller;
         private UIContext m_Context;
         private IUIView m_View;
@@ -228,7 +229,10 @@ namespace HybridUI.Core
             if (!ReferenceEquals(unityView, null) && unityView == null)
             {
                 m_ViewLost = true;
-                Debug.LogWarning("HybridUI '" + m_Definition.Id + "' " + Id + ": its view was destroyed outside HybridUI.");
+                if (!IsRootShuttingDown())
+                {
+                    Debug.LogWarning("HybridUI '" + m_Definition.Id + "' " + Id + ": its view was destroyed outside HybridUI.");
+                }
             }
         }
 
@@ -452,6 +456,12 @@ namespace HybridUI.Core
             return !m_HasOutcome;
         }
 
+        // During root teardown, views destroyed together with the root GameObject are expected, not a warning.
+        private bool IsRootShuttingDown()
+        {
+            return m_Runtime.Service != null && m_Runtime.Service.IsShuttingDown;
+        }
+
         private void OnCallerCancelled()
         {
             RequestClose(UIResultStatus.Cancelled, default, null, false);
@@ -483,6 +493,11 @@ namespace HybridUI.Core
         {
             if (m_HasOutcome)
             {
+                if (snap)
+                {
+                    SnapRunningHide();
+                }
+
                 return false;
             }
 
@@ -506,6 +521,21 @@ namespace HybridUI.Core
             }
 
             return true;
+        }
+
+        // An owner close (parent, scope, scene or root teardown) during the hide transition snaps it; the latched
+        // outcome stays. Without this, a root destroyed mid-fade would leave the release waiting on a transition
+        // that nothing advances any more.
+        private void SnapRunningHide()
+        {
+            CancellationTokenSource hideTransition = m_HideTransition;
+            if (hideTransition == null || hideTransition.IsCancellationRequested)
+            {
+                return;
+            }
+
+            m_Snap = true;
+            Guard(hideTransition.Cancel, "snap hide transition");
         }
 
         private void CancelLifetime()
@@ -555,6 +585,7 @@ namespace HybridUI.Core
             DetectDestroyedView();
             Guard(StopTickingAndInput, "stop ticking and input");
             await ReleaseChildrenAsync();
+            DetectDestroyedView();
             if (m_ShowingStarted)
             {
                 await HideAsync();
@@ -624,6 +655,7 @@ namespace HybridUI.Core
             if (!m_ViewLost)
             {
                 await PlayHideTransitionAsync();
+                DetectDestroyedView();
             }
 
             if (m_RootsShown && !m_ViewLost)
@@ -640,10 +672,15 @@ namespace HybridUI.Core
 
         private async Task PlayHideTransitionAsync()
         {
+            m_HideTransition = new CancellationTokenSource();
+            if (m_Snap)
+            {
+                m_HideTransition.Cancel();
+            }
+
             try
             {
-                CancellationToken snap = new CancellationToken(m_Snap);
-                await m_Backend.Transitions.PlayAsync(m_View, m_Decision.Transition.Value, UITransitionDirection.Hide, snap);
+                await m_Backend.Transitions.PlayAsync(m_View, m_Decision.Transition.Value, UITransitionDirection.Hide, m_HideTransition.Token);
             }
             catch (OperationCanceledException)
             {
@@ -652,6 +689,12 @@ namespace HybridUI.Core
             catch (Exception error)
             {
                 AddCleanupError(error, "hide transition");
+            }
+            finally
+            {
+                CancellationTokenSource hideTransition = m_HideTransition;
+                m_HideTransition = null;
+                hideTransition.Dispose();
             }
         }
 

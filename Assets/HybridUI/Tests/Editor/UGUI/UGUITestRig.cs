@@ -112,10 +112,15 @@ namespace HybridUI.Tests
             return Root.Initialize(register, new[] { BackendRoot.Backend });
         }
 
+        // The root may already have been destroyed by the test (root-destruction tests).
         public void Dispose()
         {
-            Root.ShutdownAsync();
-            Object.DestroyImmediate(Root.gameObject);
+            if (Root != null)
+            {
+                Root.ShutdownAsync();
+                Object.DestroyImmediate(Root.gameObject);
+            }
+
             Object.DestroyImmediate(m_Templates);
             m_Assets.Dispose();
         }

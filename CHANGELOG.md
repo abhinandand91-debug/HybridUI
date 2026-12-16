@@ -3,6 +3,18 @@
 Notable changes per implementation step. Format: Keep a Changelog.
 
 ## [Unreleased]
+### Added (root destruction gate)
+- `HybridUIRootDestructionTests` (Play Mode, 6): destroying the HybridUIRoot GameObject with a visible, opening or closing screen, a child dialog, pooled views, and running fades.
+
+### Changed (root destruction gate)
+- ADR-0002 and ADR-0009 accepted. The README states that HybridUI is distributed as source in `Assets/HybridUI/`, not as a UPM package.
+- An owner close during a running hide transition now snaps it (outcome unchanged). This affects `ShutdownAsync`, `CloseScope`, `CloseAll`, scene unload and parent close, which no longer wait for a running hide fade.
+
+### Fixed (root destruction gate)
+- Destroying the root while a hide fade ran left the handle incomplete forever.
+- Release touched views that Unity had already destroyed with the root (a destroyed-view check now runs after each await). It also logged a misleading "destroyed outside HybridUI" warning during root teardown.
+- The uGUI fade player wrote to destroyed CanvasGroups when a fade was snapped or advanced after its view was destroyed. Such fades now end without touching the group.
+
 ### Added (pre-Toolkit review)
 - `HybridUIRoot.ShutdownAsync()`: awaitable teardown that finishes every scope and pooled-view release, then faults with the collected errors if a step threw. Repeated calls return the same task. `OnDestroy` remains a best-effort fallback that logs a fault.
 - `IUIBackend.Advance(in UITime)`: the backend's frame work, called by `HybridUIRoot.Update` after controller ticks. **Breaking for custom backends**: implement `Advance`.

@@ -1,6 +1,8 @@
 # HybridUI
 
-A Unity package that manages the whole UI lifecycle: screens, dialogs, popups, alerts, notifications and HUD, on UI Toolkit, uGUI or both.
+A UI lifecycle manager for Unity: screens, dialogs, popups, alerts, notifications and HUD, on UI Toolkit, uGUI or both.
+
+**Distribution:** HybridUI is currently distributed as source code in `Assets/HybridUI/` of this Unity project (ADR-0008). It is **not** a Unity Package Manager (UPM) package and has no assembly definitions. To use it, copy `Assets/HybridUI/` into a project.
 
 Developers decide **what** to show. HybridUI decides **how**: backend, layer, priority, pooling, transition, input ownership and rendering suspension. Every decision is rule-based, explainable and overridable.
 
@@ -11,10 +13,11 @@ Phase 1 (Core infrastructure) is in progress; it is **not complete**.
 |---|---|
 | 1–6: skeleton, catalog, resolvers, lifecycle, scopes and facade, uGUI backend | implemented, tested, approved |
 | 7a: Toolkit spike | completed; findings in `Documentation/Technical/SPIKE_TOOLKIT_SUSPENSION.md` |
-| 7b: Toolkit backend | pending (waits for approval of ADR-0009) |
+| Gate: root-destruction Play Mode tests | implemented, passing on both versions; awaiting review |
+| 7b: Toolkit backend | pending (ADR-0009 accepted 2026-12-17; starts after review of the root-destruction tests) |
 | 8: hybrid integration and release | pending |
 
-Latest recorded tests (2026-12-16, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 223/223 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 223 passed, 0 failed, 6 skipped (the explicit Toolkit spike). Play Mode tests run inside the EditMode suite (ADR-0008).
+Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 229/229 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 229 passed, 0 failed, 6 skipped (the explicit Toolkit spike). Both include the root-destruction Play Mode suite. Play Mode tests run inside the EditMode suite (ADR-0008).
 
 Phase 1 delivers working **screen and dialog** presentation with typed data and results. Popups, HUD, notifications and alerts arrive with their policies in Phase 2; their APIs are not exposed before then.
 
@@ -26,14 +29,14 @@ Phase 1 delivers working **screen and dialog** presentation with typed data and 
 | ADR | Status |
 |---|---|
 | 0001 package and assemblies | superseded by ADR-0008 |
-| 0002 controller and views | proposed (its file has not been marked accepted) |
+| 0002 controller and views | accepted |
 | 0003 async API and facade | accepted |
 | 0004 lifecycle state model | accepted |
 | 0005 rendering ownership | accepted |
 | 0006 presentation policies and resolver | accepted |
 | 0007 ownership and failure recovery | accepted |
 | 0008 single project, Assets only, no asmdefs | accepted |
-| 0009 Toolkit roots and hiding | proposed (awaiting approval before step 7b) |
+| 0009 Toolkit roots and hiding | accepted (architecture only; cross-backend input, drawing order and performance still need integration tests) |
 
 ## Repository layout
 The repository root is one Unity 6000.3.10f1 project. Open this folder in Unity Hub.
