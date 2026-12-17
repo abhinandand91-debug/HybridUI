@@ -43,6 +43,7 @@ Phase 2 starts with navigation: a stack of screens (push, replace, pop, pop to r
 - No queue, priority or interrupt rules yet (later Phase 2 steps).
 
 ## Verification
-- EditMode: `Navigation/NavigationTests` (21): push, pop, replace, pop to root, completion, cancellation, close of a history screen, `CloseAll`, wrong category, back order, refusal, a throwing hook, back during a transition, the navigation lock, a dismiss and an owner close during the history fade, ticking in history, wrong-state calls.
+- EditMode: `Navigation/NavigationTests` (22): push from the lower screen's `OnVisible` (regression for a main-thread hang found in review), push, pop, replace, pop to root, completion, cancellation, close of a history screen, `CloseAll`, wrong category, back order, refusal, a throwing hook, back during a transition, the navigation lock, a dismiss and an owner close during the history fade, ticking in history, wrong-state calls.
 - Play Mode: `PlayMode/NavigationPlayModeTests` (2): a mixed uGUI and Toolkit stack with real fades and back; a uGUI stack with replace and pop to root.
-- A mutation probe that disabled the re-show and the history-fade snap failed 10 of the 23 navigation tests.
+- A mutation probe that disabled the re-show and the history-fade snap failed 10 of the 23 navigation tests (before the regression test was added).
+- Manual (Unity 6000.3.10f1 Editor, macOS): checklist steps 17–21 pass, including Escape as the back source (TEST_RESULTS, 2026-12-17 review).

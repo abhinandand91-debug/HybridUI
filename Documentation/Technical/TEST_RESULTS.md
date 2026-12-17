@@ -2,6 +2,35 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Review and manual checks (Phase 1 open steps, Phase 2 step 1)
+Code review of `418dba7` (screen stack and back) found one defect, fixed here:
+- **Hang:** pushing a screen from the `OnVisible` hook of the screen below looped forever on the main thread. That screen is Visible but still in its open, so `HideIntoHistoryAsync` returned at once and the reconcile loop retried it without end. Fix: the hide waits for the open to end (`UIInstance.HideIntoHistoryAsync`). Regression test `NavigationTests.PushFromOnVisible_HidesTheOpeningScreenAfterItsOpen`: before the fix the run never finished (stopped after 240 s, no result file); after the fix it passes.
+
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| Unity 6000.3.10f1, EditMode on a copy | 293 | 293 | 0 | 0 (explicit not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 300 | 293 | 0 | 7 (explicit: spike 6, baseline 1) | 0 / 0 |
+
+`uq secrets --changed`: 0 problems.
+
+Manual checks (Unity 6000.3.10f1 Editor, macOS, Metal, verification scene, driven by screen control with real clicks and keys):
+
+| Step | Result |
+|---|---|
+| 5 Keyboard on a UI Toolkit dialog | Pass. Tab and the arrow keys moved focus; Enter submitted Confirm (`Completed (True)`). The focus outline is faint, so the first Tab target was not identified. |
+| 10 Click Confirm during the fade-in | **Inconclusive.** The scripted click landed after the 0.2 s fade (the screen closed `Completed (True)`). Input blocking while showing remains covered by the automated Play Mode tests only. |
+| 11 Cancel lifetime on a dialog | Pass. `Cancelled`; view gone; no errors. |
+| 12 Destroy root with a screen, a stacked screen and a dialog open | Pass. Panel shows "HybridUIRoot destroyed"; last result `ClosedByOwner`; no errors in the Editor log. |
+| 13 Install = UGUIOnly, steps 1–4 (the panel's Complete and Dismiss used instead of clicking Confirm and Cancel) | Pass. Screen and dialog on uGUI, decision `OnlyCandidate`; `Completed (True)`, `Dismissed`. |
+| 14 Install = ToolkitOnly, steps 1–4 (same substitution) | Pass. Screen and dialog on UI Toolkit, `OnlyCandidate` ("UGUI skipped: not a candidate"); `Completed (True)`, `Dismissed`. Install set back to Both afterwards; scene not saved, file unchanged. |
+| 17 Push uGUI then UI Toolkit screen | Pass. Stack 2, UI Toolkit screen on top, uGUI screen not drawn; exactly one same-layer warning in the log. |
+| 18 Escape | Pass. Top dismissed (hooks end `Hiding, Hidden, Unbinding, Destroyed`); first screen back with its original text; stack 1. |
+| 19 Escape on the bottom screen | Pass. Nothing changed. |
+| 20 Two screens, a dialog, Escape × 3 | Pass. Dialog dismissed first, then the top screen, then nothing. |
+| 21 Push three, Replace, Pop to root | Pass. Replace swapped the top at once (stack stayed 4); Pop to root left stack 1 with the bottom screen shown. Its Confirm button then worked (input restored after history). |
+
+Still not run by hand: steps 1–4 with both backends installed (covered in the earlier manual pass only for steps 7–8), step 6, and any check on 2022.3, player builds or devices.
+
 ## 2026-12-17 — Phase 2 step 1, screen stack and back routing
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
 |---|---|---|---|---|---|

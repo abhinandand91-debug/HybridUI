@@ -10,7 +10,7 @@ Navigation history and back, stack rules, queue, priority arbitration and interr
 ## Steps
 | # | Step | Implemented | Tested | Manually verified | Approved |
 |---|---|---|---|---|---|
-| 1 | Screen stack and back routing (ADR-0010) | yes | yes, Unity 6 and 2022.3 (see TEST_RESULTS) | no | plan and option A approved; implementation awaiting review |
+| 1 | Screen stack and back routing (ADR-0010) | yes | yes, Unity 6 and 2022.3 (see TEST_RESULTS) | yes, steps 17–21, Unity 6 Editor on macOS only | plan and option A approved; code reviewed (one hang fixed); owner approval pending |
 | 2+ | Queue and `QueuePriority`; presentation priority and interrupts; popups, notifications, alerts and HUD with their policies; full input ownership; Input System adapter | no | no | no | not planned in detail |
 
 Each later step is planned and approved before it starts, as in Phase 1.

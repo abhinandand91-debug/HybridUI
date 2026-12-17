@@ -8,13 +8,14 @@ Notable changes per implementation step. Format: Keep a Changelog.
 - `IHybridUI.Push`, `Replace`, `Pop`, `PopToRoot`, `HandleBack` and `StackDepth`. The screen below hides into history (view and controller kept) and shows again when the screen above closes.
 - `UIController.OnBackRequested()`: true (default) dismisses on back, false refuses.
 - Verification panel: Push screen, Replace, Pop, Pop to root, Back; Escape sends a back request.
-- Tests: `NavigationTests` (21), `NavigationPlayModeTests` (2).
+- Tests: `NavigationTests` (22), `NavigationPlayModeTests` (2).
 
 ### Changed (Phase 2 step 1)
 - The lifecycle enables Hidden → Showing (current phase 2). No change for UI opened with `Open`, `ShowScreenAsync` or `ShowDialogAsync`.
 - **Breaking for code deriving from `UIInstanceBase` (internal; tests only):** new abstract members.
 
 ### Fixed
+- Navigation: pushing a screen from the `OnVisible` hook of the screen below hung the main thread (the reconcile loop retried a screen still in its open forever). The screen below now hides into history once its open has ended. Regression test `PushFromOnVisible_HidesTheOpeningScreenAfterItsOpen`.
 - UI Toolkit fade: a hide on a view whose opacity comes from USS (no inline value) started at 1 instead of the resolved opacity, causing a visible jump.
 
 ### Added

@@ -37,9 +37,9 @@ Key to the views: the **uGUI** view has an orange panel titled "uGUI"; the **UI 
 | # | Action | Expected |
 |---|---|---|
 | 17 | **uGUI**, Push screen; **UI Toolkit**, Push screen | The first screen fades out as the second fades in. Stack shows 2. Console: one same-layer warning (history screens stay attached). |
-| 18 | Press Escape (or Back) | The top screen fades out, the first one fades in with the same message as before. Hooks of the first end with `Hiding, Hidden, Showing, Visible`. Stack shows 1. |
+| 18 | Press Escape (or Back) | The top screen fades out, the first one fades in with the same message as before. Stack shows 1. The panel's Hooks line shows the dismissed top screen (last created controller): it ends with `Hiding, Hidden, Unbinding, Destroyed`. The first screen's re-show hooks are checked by `NavigationPlayModeTests`. |
 | 19 | Press Escape again | Nothing happens (bottom screen). |
-| 20 | Push twice, then Open dialog, then Escape three times | The dialog closes first, then the top screen, then nothing more happens on the bottom screen. |
+| 20 | From an empty stack push twice (or from step 19, push once), then Open dialog, then Escape three times | The dialog closes first, then the top screen, then nothing more happens on the bottom screen. |
 | 21 | Push three screens, Replace, then Pop to root | Replace swaps the top at once; Pop to root removes the screens above at once and fades the bottom screen in. |
 
 ## Known limits

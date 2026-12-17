@@ -298,6 +298,31 @@ namespace HybridUI.Tests
             Assert.That(m_Log, Does.Contain("Hide:snapped"));
         }
 
+        // A screen that pushes the next one from OnVisible (a splash, for example) is still opening at that moment;
+        // it hides into history once its open has ended.
+        [Test]
+        public void PushFromOnVisible_HidesTheOpeningScreenAfterItsOpen()
+        {
+            UIHandle<int> second = null;
+            m_Transitions.HoldShow = true;
+            UIHandle<int> first = m_UI.Push<HomeScreen, string, int>("a");
+            Last.OnHook = hook =>
+            {
+                if (hook == "OnVisible" && second == null)
+                {
+                    second = m_UI.Push<HomeScreen, string, int>("b");
+                }
+            };
+            m_Transitions.HoldShow = false;
+
+            m_Transitions.Finish();
+
+            Assert.That(second, Is.Not.Null);
+            Assert.That(second.State, Is.EqualTo(UIState.Visible));
+            Assert.That(first.State, Is.EqualTo(UIState.Hidden));
+            Assert.That(m_UI.StackDepth, Is.EqualTo(2));
+        }
+
         // Driven on the instance directly: the facade fixture registers no ticking screen.
         [Test]
         public void TickingStopsInHistoryAndResumesWhenShownAgain()

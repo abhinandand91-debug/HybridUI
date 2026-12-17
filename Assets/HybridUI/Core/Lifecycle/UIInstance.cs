@@ -232,6 +232,12 @@ namespace HybridUI.Core
 
         public override async Task HideIntoHistoryAsync()
         {
+            // Pushed over from its own OnVisible: the open is still running, so hide once it has ended.
+            if (m_IsOpening)
+            {
+                await m_Presented.Task;
+            }
+
             if (m_State != UIState.Visible || !CanNavigate())
             {
                 return;
