@@ -31,9 +31,10 @@ Key to the views: the **uGUI** view has an orange panel titled "uGUI"; the **UI 
 | 13 | Exit Play Mode, set **Install = UGUIOnly**, repeat 1–4 | Everything uses uGUI. Decision shows `OnlyCandidate`. |
 | 14 | Set **Install = ToolkitOnly**, repeat 1–4 | Everything uses UI Toolkit. |
 | 15 | Frame Debugger with steps 7 and 8 open | Record the draw order of Canvas and panel batches. This is the first evidence for drawing order (ADR-0009). |
-| 16 | Profiler (Deep Profile off), open and close the dialog 20 times | Record GC Alloc per open and close on each backend. Phase 1 makes no performance claim; this is a baseline for Phase 3. |
+| 16 | Profiler (Deep Profile off), open and close the dialog 20 times | Record GC Alloc per open and close on each backend. Phase 1 makes no performance claim; this is a baseline for Phase 3. A scripted counterpart is `ProfilerBaselineTests` (explicit; run with `-testFilter HybridUI.Tests.ProfilerBaselineTests`, without `-nographics`): 20 cycles per backend plus an idle control sample, counters logged with the prefix `[HybridUI baseline]`. Batchmode records no draw-call or SetPass counters. |
 
 ## Known limits
 - While a view is non-interactable, pointer input is blocked: uGUI uses `CanvasGroup.blocksRaycasts`, UI Toolkit a blocker element. Keyboard and navigation focus are not blocked on either backend.
 - The automated tests check input order across backends with `EventSystem.RaycastAll` and `IPanel.Pick`, not with real clicks. Steps 7–8 are the real-input check.
-- Equal sorting orders put the UI Toolkit panel first for input (spike 7a). Drawing order is unmeasured until step 15 has been done.
+- Equal sorting orders put the UI Toolkit panel first for input (spike 7a). On Unity 6 the Frame Debugger also showed the panel drawn after the Canvas at an equal order (2026-12-17); not checked on 2022.3.
+- The sample views have full-screen backdrops that take pointer input on both backends, so this scene cannot show whether a non-modal view lets clicks through beside it.

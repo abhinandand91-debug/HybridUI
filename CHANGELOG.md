@@ -4,6 +4,14 @@ Notable changes per implementation step. Format: Keep a Changelog.
 
 ## [Unreleased]
 
+### Fixed
+- UI Toolkit fade: a hide on a view whose opacity comes from USS (no inline value) started at 1 instead of the resolved opacity, causing a visible jump.
+
+### Added
+- Tests: 4 `ToolkitBackendTests` and 2 `ToolkitPlayModeTests` for the fade start opacity (fresh, shown, hidden, USS-styled and pooled views).
+- `ProfilerBaselineTests` (explicit, category Baseline): 20 open/close cycles per backend with Profiler counters and an idle control sample. Measurement only; no pass/fail threshold.
+- Recorded the first manual verification run (Unity 6 Editor, macOS): real-click input and Frame Debugger drawing order across backends.
+
 ## [0.1.0] - 2026-12-17
 Phase 1 (screens and dialogs on uGUI and UI Toolkit). Distributed as source under `Assets/HybridUI/`; no package version or tag.
 

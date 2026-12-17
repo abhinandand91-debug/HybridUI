@@ -198,6 +198,68 @@ namespace HybridUI.Tests
         }
 
         [Test]
+        public void Opacity_FreshDetachedViewWithoutInlineValue_HideStartsOpaque()
+        {
+            TestToolkitView view = Lease(m_Rig.Definition("toolkit.dialog", UICategory.Dialog));
+            ToolkitFadeTransitionPlayer fades = new ToolkitFadeTransitionPlayer(0.2f);
+            Assert.That(view.Tree.style.opacity.keyword, Is.Not.EqualTo(StyleKeyword.Undefined), "no inline value yet");
+
+            Assert.That(ToolkitFadeTransitionPlayer.CurrentOpacity(view.Tree), Is.EqualTo(1f));
+            fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Hide, CancellationToken.None);
+            fades.Advance(0.1f);
+
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0.5f).Within(0.001f));
+        }
+
+        [Test]
+        public void Opacity_PreviouslyShownView_HideStartsFromTheShownValue()
+        {
+            TestToolkitView view = Lease(m_Rig.Definition("toolkit.dialog", UICategory.Dialog));
+            ToolkitFadeTransitionPlayer fades = new ToolkitFadeTransitionPlayer(0.2f);
+            fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Show, CancellationToken.None);
+            fades.Advance(0.2f);
+
+            fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Hide, CancellationToken.None);
+            fades.Advance(0.05f);
+
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0.75f).Within(0.001f));
+        }
+
+        [Test]
+        public void Opacity_PreviouslyHiddenView_ShowStartsFromZero()
+        {
+            TestToolkitView view = Lease(m_Rig.Definition("toolkit.dialog", UICategory.Dialog));
+            ToolkitFadeTransitionPlayer fades = new ToolkitFadeTransitionPlayer(0.2f);
+            fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Hide, CancellationToken.None);
+            fades.Advance(0.2f);
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0f));
+
+            Task show = fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Show, CancellationToken.None);
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0f));
+            fades.Advance(0.05f);
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0.25f).Within(0.001f));
+            fades.Advance(0.15f);
+
+            Assert.That(show.IsCompleted, Is.True);
+            Assert.That(view.Tree.style.opacity.value, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Opacity_ShowSnappedHalfway_EndsOpaque()
+        {
+            TestToolkitView view = Lease(m_Rig.Definition("toolkit.dialog", UICategory.Dialog));
+            ToolkitFadeTransitionPlayer fades = new ToolkitFadeTransitionPlayer(0.2f);
+            using (CancellationTokenSource snap = new CancellationTokenSource())
+            {
+                fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Show, snap.Token);
+                fades.Advance(0.1f);
+                snap.Cancel();
+            }
+
+            Assert.That(ToolkitFadeTransitionPlayer.CurrentOpacity(view.Tree), Is.EqualTo(1f), "a snapped show ends opaque");
+        }
+
+        [Test]
         public void BackendAdvance_DrivesFadesWithUnscaledTime()
         {
             TestToolkitView view = Lease(m_Rig.Definition("toolkit.dialog", UICategory.Dialog));

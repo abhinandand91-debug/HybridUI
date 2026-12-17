@@ -2,6 +2,54 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Final Phase 1 consistency pass
+### Automated
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| Unity 6000.3.10f1, EditMode on a copy (`TestOutput/Main6Copy`; the Editor had the project open) | 269 | 269 | 0 | 0 (explicit spike and baseline not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 276 | 269 | 0 | 7 (explicit: spike 6, baseline 1) | 0 / 0 |
+| `ProfilerBaselineTests` alone, Unity 6 copy, batchmode without `-nographics` | 1 | 1 | 0 | 0 | 0 / 0 |
+
+New tests (Toolkit fade opacity, `ToolkitFadeTransitionPlayer.CurrentOpacity`):
+- `ToolkitBackendTests` +4: fresh detached view with no inline opacity starts a hide at 1; a previously shown view hides from its shown value; a previously hidden view shows from 0 and ends at 1; a show snapped halfway ends opaque.
+- `ToolkitPlayModeTests` +2: a fresh view styled by USS (`opacity: 0.5`, no inline value) starts its hide at the resolved 0.5, with no jump; a pooled view reused three times fades from 0 on each show and from 1 on each hide, with one UXML clone.
+- Defect fixed: with no inline opacity, `CurrentOpacity` returned 1 even when USS set another value, so a hide fade jumped to 1 first. It now returns the resolved style while the element is in a panel, and 1 when detached. No mutation probe was run; by inspection the old code fails the USS test.
+
+### Manual (Unity 6000.3.10f1 Editor, macOS 26, Metal, Game view, Free Aspect; one session)
+Real mouse clicks in the verification scene, Install = Both, fade transition, CacheOne.
+| Check | Result |
+|---|---|
+| Checklist 7: uGUI screen (order 0), then Toolkit dialog (100, BlockBelow) | Pass. Blue dialog drawn over the orange screen. Clicks on the dialog panel text and on its backdrop: nothing happened (dialog stayed Visible, no result). Click where the dialog's Cancel covers the screen's Confirm: dialog `Completed (False)`, the screen stayed open. Then the screen's own Confirm: screen closed (input resumed). |
+| Checklist 8: Toolkit screen (0), then uGUI dialog (100) | Pass. Orange dialog drawn over the blue screen. Click on the covered Toolkit Confirm area (under the backdrop) and on the dialog panel text: nothing happened. Dialog Confirm: `Completed (True)`, the Toolkit screen stayed. Then the Toolkit Confirm: screen closed. |
+| Checklist 9, draw and input only: uGUI screen and Toolkit screen, both order 0 | Toolkit screen drawn on top. The click where both screens' buttons overlap went to the Toolkit screen (`Completed (False)`); the uGUI screen then took its own Confirm. The Console warning was **not checked**. |
+| Non-modal UI does not block unexpectedly | **Not verifiable with this sample**: both views have full-screen backdrops that take pointer input, and both are centred, so no lower button is reachable beside an upper view. Not a pass. |
+| Checklist 15, Frame Debugger, `UI.RenderOverlays` | uGUI screen + Toolkit dialog: Clear, `Canvas.RenderOverlays` (2 draws, screen), Clear, Clear, `UIR.DrawChain` (1 draw, dialog). Toolkit screen + uGUI screen (both 0) + uGUI dialog (100): Clear, `Canvas.RenderOverlays` (2, uGUI screen), Clear, `UIR.DrawChain` (1, Toolkit screen), `Canvas.RenderOverlays` (2, dialog), Clear. Draws interleave by sort order; at an equal order the panel drew after the Canvas. |
+| Checklist 1–6, 10–14 | **Not run** (including keyboard input, input during fades, cancel lifetime, destroy root, single-backend installs). |
+
+The IMGUI control panel stayed clickable throughout; IMGUI is not part of the EventSystem, so this says nothing about blocking.
+
+### Profiler baseline (checklist 16, scripted; not an optimisation claim)
+`ProfilerBaselineTests`, Unity 6000.3.10f1 copy, batchmode Editor Play Mode, Metal, macOS. Per backend: one rig with only that backend installed, the sample screen, fade and CacheOne; 1000 idle frames (nothing open) as a control; one warm-up cycle; then 20 cycles of open → Visible → Dismiss → closed. `ProfilerRecorder` last-frame values summed every frame. Single run; no repeat runs, so no variance figure.
+
+The batchmode Editor runs uncapped (about 860–1000 frames per cycle), so totals are dominated by Editor per-frame cost. Compare per-frame values with the idle control.
+| Counter (per frame) | uGUI idle | uGUI 20 cycles | Toolkit idle | Toolkit 20 cycles |
+|---|---|---|---|---|
+| Frames | 1001 | 19897 | 1001 | 17224 |
+| GC Allocated In Frame | 23.8 KB | 23.4 KB | 23.7 KB | 26.0 KB |
+| GC allocations in frame (count) | 294 | 293 | 292 | 326 |
+| Main Thread | 0.340 ms | 0.367 ms | 0.333 ms | 0.426 ms |
+| `Canvas.BuildBatch` | 0.2 µs | 15.1 µs | 0.2 µs | 0.2 µs |
+| `Layout` | 0.9 µs | 0.4 µs | 0.4 µs | 0.5 µs |
+| `PreLateUpdate.UIElementsUpdatePanels` | 36.1 µs | 6.7 µs | 6.8 µs | 6.8 µs |
+| `UIR.Allocate` | — | — | — | 0.008 µs |
+
+Observations:
+- uGUI: per-frame GC equals the idle control within the noise; `Canvas.BuildBatch` rises from 0.2 to 15.1 µs per frame while a view is open or fading (Canvas batching active). No `Canvas.SendWillRenderCanvases` or graphic-rebuild marker was in the recorder list, so Canvas rebuilds were not counted separately.
+- UI Toolkit: about 2.3 KB and 34 allocations more per frame than idle (about 2 MB per cycle over ~860 frames), and +0.09 ms main thread per frame. Not attributed: no deep profile or allocation call stacks were taken, and the Editor's own UI Toolkit (debugger, inspectors) shares the counters.
+- Warm-up (first instantiation): uGUI 20.2 MB GC over 525 frames, Toolkit 22.4 MB over 444 frames, with `UIElementsUpdatePanels` at 39 ms total and `UIR.Allocate` 1.7 ms in the Toolkit warm-up (first layout and mesh allocation).
+- uGUI idle `UIElementsUpdatePanels` (36 µs) is higher than the other three samples; cause unknown (it is the first sample after entering Play Mode).
+- Draw calls, SetPass calls and batches: **not recorded** (batchmode does not render the Game view). The Frame Debugger event counts above are the only draw evidence. GPU time: unmeasured.
+
 ## 2026-12-17 — Step 8, hybrid integration
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
 |---|---|---|---|---|---|

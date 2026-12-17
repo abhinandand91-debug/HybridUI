@@ -78,6 +78,22 @@ namespace HybridUI.Tests
         }
 
         [UnityTest]
+        public IEnumerator FreshViewStyledByUss_HideStartsFromTheResolvedOpacity()
+        {
+            yield return new EnterPlayMode();
+            yield return UssOpacity();
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator ReusedPooledView_FadesFromZeroEachShowAndFromOneEachHide()
+        {
+            yield return new EnterPlayMode();
+            yield return PooledOpacity();
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator DestroyingTheRoot_ClosesAndReleasesToolkitViews()
         {
             yield return new EnterPlayMode();
@@ -309,6 +325,56 @@ namespace HybridUI.Tests
 
             Application.logMessageReceived -= capture;
             Assert.That(errors, Is.Empty, string.Join("\n", errors));
+        }
+
+        // A view root whose opacity comes from USS only (no inline value): the hide fade must start there.
+        private static IEnumerator UssOpacity()
+        {
+            using (ToolkitTestRig rig = new ToolkitTestRig())
+            {
+                UIDefinition definition = rig.Definition(Id, UICategory.Dialog);
+                TestToolkitView view = (TestToolkitView)rig.Backend.Views.LeaseAsync(definition, () => new TestToolkitView(), CancellationToken.None).Result;
+                StyleSheet sheet = UnityEditor.AssetDatabase.LoadAssetAtPath<StyleSheet>(ToolkitTestRig.Folder + "TestOpacity.uss");
+                view.Tree.styleSheets.Add(sheet);
+                view.Tree.AddToClassList("hybridui-test-half");
+                rig.Layer("dialog").rootVisualElement.Add(view.Tree);
+                yield return WaitFor(() => Mathf.Approximately(view.Tree.resolvedStyle.opacity, 0.5f));
+                Assert.That(view.Tree.style.opacity.keyword, Is.Not.EqualTo(StyleKeyword.Undefined), "no inline value");
+
+                Assert.That(ToolkitFadeTransitionPlayer.CurrentOpacity(view.Tree), Is.EqualTo(0.5f).Within(0.001f));
+                ToolkitFadeTransitionPlayer fades = new ToolkitFadeTransitionPlayer(0.2f);
+                fades.PlayAsync(view, ToolkitFadeTransitionPlayer.Fade, UITransitionDirection.Hide, CancellationToken.None);
+                Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0.5f).Within(0.001f), "no jump to 1");
+                fades.Advance(0.1f);
+                Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0.25f).Within(0.001f));
+                rig.Backend.Views.Return(definition, view, false);
+            }
+        }
+
+        private static IEnumerator PooledOpacity()
+        {
+            List<ToolkitCounterController> created = new List<ToolkitCounterController>();
+            using (ToolkitTestRig rig = new ToolkitTestRig(true))
+            {
+                IHybridUI ui = Initialize(rig, created);
+                ShowOptions cacheOne = new ShowOptions { Pooling = PoolingPolicy.CacheOne };
+                for (int round = 0; round < 3; round++)
+                {
+                    UIHandle<int> handle = ui.Open<ToolkitCounterController, string, int>("round" + round, cacheOne);
+                    TestToolkitView view = created[round].BoundView;
+                    Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0f), "show starts at 0, round " + round);
+                    yield return WaitFor(() => handle.Presented.IsCompleted);
+                    Assert.That(view.Tree.style.opacity.value, Is.EqualTo(1f));
+
+                    handle.Close(1);
+                    Assert.That(handle.State, Is.EqualTo(UIState.Hiding));
+                    Assert.That(view.Tree.style.opacity.value, Is.EqualTo(1f), "hide starts at the shown value");
+                    yield return WaitFor(() => handle.Result.IsCompleted);
+                    Assert.That(view.Tree.style.opacity.value, Is.EqualTo(0f));
+                }
+
+                Assert.That(rig.Backend.ToolkitViews.InstantiatedCount, Is.EqualTo(1));
+            }
         }
 
         private static IHybridUI Initialize(ToolkitTestRig rig, List<ToolkitCounterController> created, bool throwInBound = false)

@@ -3,7 +3,7 @@
 Only configurations listed here with a recorded run are claimed.
 
 ## Phase 1 step 8 (hybrid integration), 2026-12-17
-Unity 6000.3.10f1: EditMode 263/263. Unity 2022.3.62f3 copy: 263 passed, 0 failed, 6 skipped (explicit spike), including `HybridPlayModeTests` 8/8. The verification scene was built on Unity 6 and loaded on 2022.3 in the scene test. uGUI only, Toolkit only and both installed were each tested at runtime. Not tested: real input, drawing order, player builds and devices (manual checklist, not yet run).
+Unity 6000.3.10f1: EditMode 269/269. Unity 2022.3.62f3 copy: 269 passed, 0 failed, 7 skipped (explicit spike and baseline), including `HybridPlayModeTests` 8/8. The verification scene was built on Unity 6 and loaded on 2022.3 in the scene test. uGUI only, Toolkit only and both installed were each tested at runtime. Manually checked on Unity 6000.3.10f1 in the Editor (macOS, Metal) only: real mouse input and Frame Debugger drawing order across backends. Not tested: keyboard input, any manual check on 2022.3, player builds and devices.
 
 ## Phase 1 step 7b (Toolkit backend), 2026-12-17
 Unity 6000.3.10f1: EditMode 250/250, including `ToolkitBackendTests` 13/13 and `ToolkitPlayModeTests` 8/8. Unity 2022.3.62f3 copy: 250 passed, 0 failed, 6 skipped (explicit spike), with the same Toolkit suites passing. Toolkit only (no uGUI backend installed). Not tested: uGUI and Toolkit together (step 8), real pointer events (picking was checked with `IPanel.Pick`), drawing, performance, player builds.

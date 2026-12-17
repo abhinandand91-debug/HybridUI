@@ -78,13 +78,19 @@ namespace HybridUI.Toolkit
             m_Finished.Clear();
         }
 
-        // The inline value if one is set, otherwise fully opaque.
-        private static float CurrentOpacity(VisualElement element)
+        // The effective opacity: the inline value if one is set (keyword Undefined means "a value is set"),
+        // otherwise the resolved style (USS) while the element is in a panel, otherwise fully opaque.
+        internal static float CurrentOpacity(VisualElement element)
         {
-            StyleFloat opacity = element.style.opacity;
-            if (opacity.keyword == StyleKeyword.Undefined)
+            StyleFloat inline = element.style.opacity;
+            if (inline.keyword == StyleKeyword.Undefined)
             {
-                return opacity.value;
+                return inline.value;
+            }
+
+            if (element.panel != null)
+            {
+                return element.resolvedStyle.opacity;
             }
 
             return 1f;

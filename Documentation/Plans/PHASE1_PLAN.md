@@ -1,6 +1,6 @@
 # Phase 1 — Core infrastructure (plan, revision 2.3, step 1 redone for the Assets-only layout)
 
-Date: 2026-12-16. Status: proposed. Supersedes revisions 1, 2 and 2.1 (same date). Decisions: ADR-0001 to ADR-0007.
+Date: 2026-12-16. Status: proposed; implementation complete, awaiting the final Phase 1 review. Supersedes revisions 1, 2 and 2.1 (same date). Decisions: ADR-0001 to ADR-0007.
 
 ## Goal
 Working HybridUI code in `Assets/HybridUI/` of one Unity 6 project (ADR-0008) that presents **screens and dialogs** with typed data and typed results, decided by deterministic, explainable policy resolvers, owned and cleaned up reliably, on:
@@ -73,13 +73,24 @@ Documentation/Technical/  COMPATIBILITY.md, TEST_RESULTS.md, SPIKE_TOOLKIT_SUSPE
 
 ## Steps (original eight, extended; each compiles and passes tests before the next)
 
-Progress (2026-12-16; Phase 1 is not complete):
+Status key: **implemented** (code exists), **tested** (automated tests ran and passed in a recorded session), **manually verified** (done by hand in the Editor and recorded), **approved** (accepted by the owner in review).
+
+Progress (2026-12-17; Phase 1 is implemented and tested, not yet approved as a whole):
+| Step | Implemented | Tested | Manually verified | Approved |
+|---|---|---|---|---|
+| 1–6 | yes | yes, both versions | uGUI views in the verification scene (Unity 6 Editor) | yes |
+| 7a spike | yes | n/a (measurements) | no | ADR-0009 accepted (architecture only) |
+| Root-destruction gate | yes | yes, both versions | no | yes |
+| 7b Toolkit backend | yes | yes, both versions | Toolkit views in the verification scene (Unity 6 Editor) | yes |
+| 8 hybrid integration | yes | yes, both versions | partly: checklist steps 7, 8, 15 and the draw and input part of 9; step 16 as a scripted Profiler-counter baseline; Unity 6 Editor on macOS only | no: awaiting the final Phase 1 review |
+
+History:
 - Steps 1–6 implemented and approved. A pre-Toolkit review added async supervision, `HybridUIRoot.ShutdownAsync` and the central frame driver (`IUIBackend.Advance`).
 - Spike 7a completed; ADR-0009 accepted 2026-12-17 (architecture only). Draw calls, CPU time, Canvas/panel drawing order and 2022.3 mesh generation were not measurable in batchmode and need interactive profiling.
 - Root-destruction gate reviewed. Step 7b (Toolkit backend) implemented and passing on both versions (Toolkit only); awaiting review. Combined uGUI + Toolkit tests belong to step 8. Phase 2 does not start until both backends pass their independent and combined integration tests.
 - Step 7b reviewed. Step 8 (hybrid integration, verification scene and checklist) implemented and passing on both versions; awaiting review and a manual checklist run.
 - Root-destruction gate (2026-12-17): `HybridUIRootDestructionTests` 6/6 on both versions; awaiting review.
-- Latest tests: Unity 6 EditMode 229/229; 2022.3 copy 229 passed, 6 skipped (explicit spike). Results in `Documentation/Technical/COMPATIBILITY.md` and `TEST_RESULTS.md`.
+- Final consistency pass (2026-12-17): Toolkit fade start opacity fixed for views styled by USS; real-input, Frame Debugger and Profiler baseline runs recorded on Unity 6. Latest test counts are in `Documentation/Technical/TEST_RESULTS.md` (this list no longer repeats them).
 1. **Project skeleton and rule tests.** Unity 6 project at the repository root, `Assets/HybridUI/` module folders with READMEs, `SourceRuleTests` (no asmdefs, folder boundaries, no runtime reflection or `Find*`, with self-tests of the rules), `run-tests.sh`, `run-compat.sh`. Exit: zero compile errors and all EditMode tests passing on Unity 6 and on the 2022.3 copy.
 2. **Catalog and assets.** Enums (`UICategory`, `UIBackendKind`, `UIState`), `UINone`, `IUIController<TData,TResult>`, `UIDefinitionId`, `UIDefinition`, `UIViewAsset`, `UIRegistry`, `UICatalog` with factory delegates, `UIRegistration`, startup validation (`UICatalogValidation`, `UICatalogProblem`). `UIProfile` and `HybridUISettings` move to step 3, where their fields are first read (creating them empty here would be placeholders). Exit: EditMode tests for lookup by `Type`, id format and uniqueness, missing and duplicate registrations, the same `Type` registered twice, same-`Type.Name` controllers in two namespaces and in a second assembly (`Tests/Fixtures/`, Assembly-CSharp), no instantiation on registration, and the runtime source scan for `Type.GetType`/`Activator`/`Assembly.Load`.
 3. **Policy resolvers and explanations.** `UIProfile` and `HybridUISettings` assets with the fields the resolvers read; `PolicyDecision<T>`, distinct priority types, backend resolver (8 inputs, strict overrides), layer, input (basic), pooling, transition resolvers, `DecisionReport`. Exit: one test per rule and per exclusion reason, determinism test, strict-override failure tests.

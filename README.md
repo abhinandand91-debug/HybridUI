@@ -7,7 +7,7 @@ A UI lifecycle manager for Unity: screens, dialogs, popups, alerts, notification
 Developers decide **what** to show. HybridUI decides **how**: backend, layer, priority, pooling, transition, input ownership and rendering suspension. Every decision is rule-based, explainable and overridable.
 
 ## Status
-Phase 1 (Core infrastructure) is in progress; it is **not complete**.
+Phase 1 (Core infrastructure) is implemented and tested on both versions, and awaiting the final Phase 1 review. It is **not approved** yet.
 
 | Phase 1 step | State |
 |---|---|
@@ -15,9 +15,9 @@ Phase 1 (Core infrastructure) is in progress; it is **not complete**.
 | 7a: Toolkit spike | completed; findings in `Documentation/Technical/SPIKE_TOOLKIT_SUSPENSION.md` |
 | Gate: root-destruction Play Mode tests | implemented, passing on both versions, reviewed |
 | 7b: Toolkit backend | implemented, passing on both versions, reviewed |
-| 8: hybrid integration and release | implemented, passing on both versions; awaiting review and the manual checklist |
+| 8: hybrid integration and release | implemented, passing on both versions; manual checklist partly run (Unity 6 Editor, macOS); awaiting review |
 
-Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 263/263 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 263 passed, 0 failed, 6 skipped (the explicit Toolkit spike). Both include the root-destruction, Toolkit and hybrid Play Mode suites. Play Mode tests run inside the EditMode suite (ADR-0008).
+Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 269/269 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 269 passed, 0 failed, 7 skipped (the explicit Toolkit spike and Profiler baseline). Manual checks: real-click input and Frame Debugger drawing order across backends, and a Profiler-counter baseline, on Unity 6 in the Editor on macOS only. Not checked: keyboard input, 2022.3 by hand, player builds, devices, GPU time. Both include the root-destruction, Toolkit and hybrid Play Mode suites. Play Mode tests run inside the EditMode suite (ADR-0008).
 
 **Try it:** open `Assets/HybridUI/Samples/HybridVerification/HybridVerification.unity` (or build it with Tools > HybridUI > Build Hybrid Verification Scene) and follow `Documentation/Guides/MANUAL_VERIFICATION.md`. One confirm screen and dialog run on uGUI and UI Toolkit with the same controller.
 
@@ -38,7 +38,7 @@ Phase 1 delivers working **screen and dialog** presentation with typed data and 
 | 0006 presentation policies and resolver | accepted |
 | 0007 ownership and failure recovery | accepted |
 | 0008 single project, Assets only, no asmdefs | accepted |
-| 0009 Toolkit roots and hiding | accepted (architecture only; cross-backend input, drawing order and performance still need integration tests) |
+| 0009 Toolkit roots and hiding | accepted (architecture only); manual evidence for input and drawing order added, Unity 6 Editor only |
 
 ## Repository layout
 The repository root is one Unity 6000.3.10f1 project. Open this folder in Unity Hub.
