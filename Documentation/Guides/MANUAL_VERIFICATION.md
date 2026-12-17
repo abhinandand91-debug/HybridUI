@@ -33,6 +33,15 @@ Key to the views: the **uGUI** view has an orange panel titled "uGUI"; the **UI 
 | 15 | Frame Debugger with steps 7 and 8 open | Record the draw order of Canvas and panel batches. This is the first evidence for drawing order (ADR-0009). |
 | 16 | Profiler (Deep Profile off), open and close the dialog 20 times | Record GC Alloc per open and close on each backend. Phase 1 makes no performance claim; this is a baseline for Phase 3. A scripted counterpart is `ProfilerBaselineTests` (explicit; run with `-testFilter HybridUI.Tests.ProfilerBaselineTests`, without `-nographics`): 20 cycles per backend plus an idle control sample, counters logged with the prefix `[HybridUI baseline]`. Batchmode records no draw-call or SetPass counters. |
 
+## Phase 2 step 1: screen stack and back (ADR-0010)
+| # | Action | Expected |
+|---|---|---|
+| 17 | **uGUI**, Push screen; **UI Toolkit**, Push screen | The first screen fades out as the second fades in. Stack shows 2. Console: one same-layer warning (history screens stay attached). |
+| 18 | Press Escape (or Back) | The top screen fades out, the first one fades in with the same message as before. Hooks of the first end with `Hiding, Hidden, Showing, Visible`. Stack shows 1. |
+| 19 | Press Escape again | Nothing happens (bottom screen). |
+| 20 | Push twice, then Open dialog, then Escape three times | The dialog closes first, then the top screen, then nothing more happens on the bottom screen. |
+| 21 | Push three screens, Replace, then Pop to root | Replace swaps the top at once; Pop to root removes the screens above at once and fades the bottom screen in. |
+
 ## Known limits
 - While a view is non-interactable, pointer input is blocked: uGUI uses `CanvasGroup.blocksRaycasts`, UI Toolkit a blocker element. Keyboard and navigation focus are not blocked on either backend.
 - The automated tests check input order across backends with `EventSystem.RaycastAll` and `IPanel.Pick`, not with real clicks. Steps 7–8 are the real-input check.

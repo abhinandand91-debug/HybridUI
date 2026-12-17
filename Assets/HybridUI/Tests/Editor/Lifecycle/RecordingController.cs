@@ -16,6 +16,11 @@ namespace HybridUI.Tests
 
         public string ThrowIn { get; set; }
 
+        // This controller's hooks only (m_Log is shared by every controller of a test).
+        public List<string> Hooks { get; } = new List<string>();
+
+        public bool RefuseBack { get; set; }
+
         public Action<string> OnHook { get; set; }
 
         public FakeView CurrentView
@@ -92,9 +97,16 @@ namespace HybridUI.Tests
             Record("OnDestroyed");
         }
 
+        protected override bool OnBackRequested()
+        {
+            Record("OnBackRequested");
+            return !RefuseBack;
+        }
+
         private void Record(string hook)
         {
             m_Log.Add(hook);
+            Hooks.Add(hook);
             if (OnHook != null)
             {
                 OnHook(hook);

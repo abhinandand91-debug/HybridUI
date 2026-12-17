@@ -1,6 +1,6 @@
 # HybridUI architecture
 
-Status: revision 2.6 (2026-12-17; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review; Toolkit backend and hybrid integration; manual verification evidence). Implemented and tested: Phase 1 steps 1–8. Approved: steps 1–7b. Step 8 and Phase 1 as a whole: awaiting the final Phase 1 review. Manually verified (Unity 6 Editor, macOS only): see `../Technical/TEST_RESULTS.md`. Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 to ADR-0009 accepted). *(Phase n)* marks parts designed now and built later.
+Status: revision 2.7 (2026-12-17; layout per ADR-0008; frame driver and async supervision from the pre-Toolkit review; Toolkit backend and hybrid integration; manual verification evidence; Phase 2 step 1, screen stack and back, ADR-0010). Implemented and tested: Phase 1 steps 1–8. Approved: steps 1–7b. Step 8 and Phase 1 as a whole: awaiting the final Phase 1 review. Manually verified (Unity 6 Editor, macOS only): see `../Technical/TEST_RESULTS.md`. Decisions are in `../Decisions/` (ADR-0001 superseded; ADR-0002 to ADR-0009 accepted). *(Phase n)* marks parts designed now and built later.
 
 ## 1. Flow of a request
 ```
@@ -61,8 +61,8 @@ Backends never use each other; Core never uses a backend. Both backends are alwa
 | Scopes / ownership | who closes and releases what | 1 |
 | Layers | render order (`RenderOrder`) and shared roots | 1 basic |
 | Input ownership | who receives input (`InputPriority`) | 1 basic (dialogs block below), 2 full |
-| Navigation | where the user goes, back history | 2 |
-| Stack | what sits above what | 2 |
+| Navigation | where the user goes, back history | 2 (step 1: screen stack and back routing, ADR-0010) |
+| Stack | what sits above what | 2 (step 1: screens only) |
 | Queue | what appears next (`QueuePriority`) | 2 |
 | Presentation priority / interrupts | which request wins (`PresentationPriority`) | 2 |
 | Suspension / visibility | rendering, input and update work of covered UI | 3 |
@@ -70,6 +70,9 @@ Backends never use each other; Core never uses a backend. Both backends are alwa
 | Ticking | one dispatcher, opt-in, Visible only | 1 |
 | Diagnostics | explanations, markers, counters | 1 explanations, 3 full |
 The four priority-like values are distinct types and never compared with each other (ADR-0006).
+
+## 4a. Screen stack and back (ADR-0010, Phase 2 step 1)
+One `UINavigationStack` per root. `Push` hides the screen below into history (Visible → Hiding → Hidden, no outcome, view kept); when the top closes, the one below goes Hidden → Showing → Visible with the same view and controller. `Replace` and `PopToRoot` close screens as ClosedByOwner. `HandleBack` goes to the newest open dialog, then the top screen (`OnBackRequested` can refuse); the bottom screen is never asked. Operations change the list at once; one reconcile loop brings the states in line.
 
 ## 5. Lifecycle (ADR-0004)
 Two lifetimes: a **logical instance** (controller, context, outcome, subscriptions, scope; one presentation) and a **view** (owned by its backend factory, possibly pooled, leased by one instance at a time). Eleven instance states: Created, Loading, Showing, Visible, Covered, Suspending, Suspended, Resuming, Hiding, Hidden, Destroyed. Table + per-state handlers; Phase 1 enables seven. **Hidden** = not presented, view still leased, lifetime not ended (Phase 1 passes through it on close). **Covered** = open, something above it. **Suspended** = open, rendering/input/tick stopped, state kept. **Destroyed** = logical lifetime ended; the view is pooled or destroyed by its factory. Paired hooks: `OnCreated`/`OnDestroyed`, `OnBound`/`OnUnbinding`, `OnShowing`/`OnHiding`, `OnVisible`/`OnHidden`.

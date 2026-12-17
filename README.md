@@ -17,14 +17,15 @@ Phase 1 (Core infrastructure) is implemented and tested on both versions, and aw
 | 7b: Toolkit backend | implemented, passing on both versions, reviewed |
 | 8: hybrid integration and release | implemented, passing on both versions; manual checklist partly run (Unity 6 Editor, macOS); awaiting review |
 
-Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 269/269 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 269 passed, 0 failed, 7 skipped (the explicit Toolkit spike and Profiler baseline). Manual checks: real-click input and Frame Debugger drawing order across backends, and a Profiler-counter baseline, on Unity 6 in the Editor on macOS only. Not checked: keyboard input, 2022.3 by hand, player builds, devices, GPU time. Both include the root-destruction, Toolkit and hybrid Play Mode suites. Play Mode tests run inside the EditMode suite (ADR-0008).
+Latest recorded tests (2026-12-17, `Documentation/Technical/TEST_RESULTS.md`): Unity 6000.3.10f1 EditMode 292/292 passed, 0 compiler errors or warnings; Unity 2022.3.62f3 copy 292 passed, 0 failed, 7 skipped (the explicit Toolkit spike and Profiler baseline). These include Phase 2 step 1. Manual checks: real-click input and Frame Debugger drawing order across backends, and a Profiler-counter baseline, on Unity 6 in the Editor on macOS only. Not checked: keyboard input, 2022.3 by hand, player builds, devices, GPU time. Both include the root-destruction, Toolkit and hybrid Play Mode suites. Play Mode tests run inside the EditMode suite (ADR-0008).
 
 **Try it:** open `Assets/HybridUI/Samples/HybridVerification/HybridVerification.unity` (or build it with Tools > HybridUI > Build Hybrid Verification Scene) and follow `Documentation/Guides/MANUAL_VERIFICATION.md`. One confirm screen and dialog run on uGUI and UI Toolkit with the same controller.
 
-Phase 1 delivers working **screen and dialog** presentation with typed data and results. Popups, HUD, notifications and alerts arrive with their policies in Phase 2; their APIs are not exposed before then.
+Phase 1 delivers working **screen and dialog** presentation with typed data and results. Phase 2 step 1 adds a **screen stack** (push, replace, pop, pop to root) and **back routing** (ADR-0010, `Documentation/Plans/PHASE2_PLAN.md`): implemented and tested, not yet reviewed or manually verified. Popups, HUD, notifications and alerts arrive with their policies in later Phase 2 steps; their APIs are not exposed before then.
 
 - Development standards (everything needed to contribute is in this repo): [Documentation/DEVELOPMENT_STANDARDS.md](Documentation/DEVELOPMENT_STANDARDS.md)
 - Phase 1 plan: [Documentation/Plans/PHASE1_PLAN.md](Documentation/Plans/PHASE1_PLAN.md)
+- Phase 2 plan: [Documentation/Plans/PHASE2_PLAN.md](Documentation/Plans/PHASE2_PLAN.md)
 - Architecture: [Documentation/Architecture/ARCHITECTURE.md](Documentation/Architecture/ARCHITECTURE.md)
 - Decisions: [Documentation/Decisions/](Documentation/Decisions/), statuses below.
 
@@ -39,6 +40,7 @@ Phase 1 delivers working **screen and dialog** presentation with typed data and 
 | 0007 ownership and failure recovery | accepted |
 | 0008 single project, Assets only, no asmdefs | accepted |
 | 0009 Toolkit roots and hiding | accepted (architecture only); manual evidence for input and drawing order added, Unity 6 Editor only |
+| 0010 screen stack and back | accepted (option A); implementation awaiting review |
 
 ## Repository layout
 The repository root is one Unity 6000.3.10f1 project. Open this folder in Unity Hub.

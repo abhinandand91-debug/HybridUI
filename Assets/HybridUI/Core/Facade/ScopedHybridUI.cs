@@ -59,5 +59,40 @@ namespace HybridUI.Core
         {
             return m_Service.Explain<TUI>(options);
         }
+
+        public UIHandle<TResult> Push<TScreen, TData, TResult>(TData data, ShowOptions options = default, CancellationToken lifetime = default)
+            where TScreen : class, IUIController<TData, TResult>
+        {
+            return m_Service.Push<TScreen, TData, TResult>(data, options, lifetime, false);
+        }
+
+        public UIHandle<TResult> Replace<TScreen, TData, TResult>(TData data, ShowOptions options = default, CancellationToken lifetime = default)
+            where TScreen : class, IUIController<TData, TResult>
+        {
+            return m_Service.Push<TScreen, TData, TResult>(data, options, lifetime, true);
+        }
+
+        public bool Pop()
+        {
+            return m_Service.Navigation.Pop();
+        }
+
+        public void PopToRoot()
+        {
+            m_Service.Navigation.PopToRoot();
+        }
+
+        public bool HandleBack()
+        {
+            return m_Service.Navigation.HandleBack();
+        }
+
+        public int StackDepth
+        {
+            get
+            {
+                return m_Service.Navigation.Depth;
+            }
+        }
     }
 }

@@ -25,5 +25,8 @@ namespace HybridUI.Core
         void RaiseUnbinding();
 
         void RaiseDestroyed();
+
+        // True to accept a back request (the instance is then dismissed), false to refuse it.
+        bool RaiseBackRequested();
     }
 }

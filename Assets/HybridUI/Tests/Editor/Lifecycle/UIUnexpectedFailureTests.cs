@@ -155,9 +155,40 @@ namespace HybridUI.Tests
                 return false;
             }
 
+            public override UICategory Category
+            {
+                get
+                {
+                    return UICategory.Dialog;
+                }
+            }
+
+            public override Task Presented
+            {
+                get
+                {
+                    return Task.CompletedTask;
+                }
+            }
+
             public override bool TryCloseByOwner()
             {
                 throw new InvalidOperationException("boom close");
+            }
+
+            public override Task HideIntoHistoryAsync()
+            {
+                return Task.CompletedTask;
+            }
+
+            public override Task ShowFromHistoryAsync()
+            {
+                return Task.CompletedTask;
+            }
+
+            public override bool RequestBack()
+            {
+                return false;
             }
         }
     }

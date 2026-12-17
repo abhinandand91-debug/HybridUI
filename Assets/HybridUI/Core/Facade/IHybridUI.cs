@@ -33,5 +33,28 @@ namespace HybridUI.Core
 
         DecisionReport Explain<TUI>(ShowOptions options = default)
             where TUI : class;
+
+        // ADR-0010 screen stack. The screen below hides into history (view and controller kept) and shows again when
+        // the screen above closes. Stacked screens belong to the root scope, or to ShowOptions.Scope.
+        UIHandle<TResult> Push<TScreen, TData, TResult>(TData data, ShowOptions options = default, CancellationToken lifetime = default)
+            where TScreen : class, IUIController<TData, TResult>;
+
+        // The current top screen closes as ClosedByOwner, without a transition.
+        UIHandle<TResult> Replace<TScreen, TData, TResult>(TData data, ShowOptions options = default, CancellationToken lifetime = default)
+            where TScreen : class, IUIController<TData, TResult>;
+
+        // Dismisses the top screen. False if it is the bottom screen, is not Visible, or a navigation is running.
+        bool Pop();
+
+        // Closes every screen above the bottom one as ClosedByOwner and shows the bottom one again.
+        void PopToRoot();
+
+        // Back goes to the newest open dialog, then to the top screen (OnBackRequested can refuse). True if something
+        // took the request, including a refusal or a request ignored during a running show or hide; false if there
+        // is nothing to go back to (no dialog and at most one screen).
+        bool HandleBack();
+
+        // Screens in the stack, including the top one.
+        int StackDepth { get; }
     }
 }

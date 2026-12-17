@@ -62,6 +62,9 @@ Phase 1: only Visible instances tick (dispatcher defined in ADR-0002). The manag
 - `UIController<TView, TData, TResult>` implements an internal hooks interface explicitly, so only the lifecycle can raise hooks. A controller object serves one presentation; presenting it twice fails.
 - Tests drive `UIInstance` through `InternalsVisibleTo("Assembly-CSharp-Editor")` until the facade exists (step 5).
 
+## Phase 2 note (2026-12-17, ADR-0010)
+Hidden → Showing is enabled (`CurrentPhase` = 2) for screens in navigation history. A history hide goes Visible → Hiding → Hidden with **no outcome**, so "Hiding: outcome latched" in the table above now holds only for closes. The release path skips the hide for an instance already Hidden, so every paired hook still runs at most once per show.
+
 ## Options considered
 1. Hand-written `switch` per transition: quick for 7 states, grows quadratically, Phase 3 rewrites it.
 2. Generic state-machine library: unnecessary dependency.

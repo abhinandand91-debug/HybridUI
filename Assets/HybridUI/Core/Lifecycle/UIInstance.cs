@@ -52,6 +52,7 @@ namespace HybridUI.Core
         private bool m_Interactable;
         private bool m_ViewLost;
         private bool m_IsOpening;
+        private bool m_IsNavigating;
         private bool m_ReleaseStarted;
         private bool m_Snap;
         private bool m_LifetimeDisposed;
@@ -107,6 +108,14 @@ namespace HybridUI.Core
             }
         }
 
+        public override UICategory Category
+        {
+            get
+            {
+                return m_Definition.Category;
+            }
+        }
+
         public UIHandle<TResult> Handle { get; }
 
         // The scope that owns UI opened through this instance's context.
@@ -126,7 +135,7 @@ namespace HybridUI.Core
             }
         }
 
-        public Task Presented
+        public override Task Presented
         {
             get
             {
@@ -221,6 +230,138 @@ namespace HybridUI.Core
             TryCloseByOwner();
         }
 
+        public override async Task HideIntoHistoryAsync()
+        {
+            if (m_State != UIState.Visible || !CanNavigate())
+            {
+                return;
+            }
+
+            m_IsNavigating = true;
+            try
+            {
+                await RunHistoryHideAsync();
+            }
+            catch (Exception error)
+            {
+                OnUnexpectedError(error, "hide into history");
+            }
+
+            await FinishNavigationAsync();
+        }
+
+        public override async Task ShowFromHistoryAsync()
+        {
+            if (m_State != UIState.Hidden || !CanNavigate())
+            {
+                return;
+            }
+
+            m_IsNavigating = true;
+            try
+            {
+                await RunShowStepsAsync();
+            }
+            catch (Exception error)
+            {
+                OnUnexpectedError(error, "show from history");
+            }
+
+            await FinishNavigationAsync();
+        }
+
+        // A throwing OnBackRequested is logged and counts as a refusal; the UI stays open.
+        public override bool RequestBack()
+        {
+            if (m_State != UIState.Visible || !CanNavigate())
+            {
+                return false;
+            }
+
+            bool accepted;
+            try
+            {
+                accepted = m_Controller.RaiseBackRequested();
+            }
+            catch (Exception error)
+            {
+                Debug.LogError("HybridUI '" + m_Definition.Id + "' " + Id + ": OnBackRequested threw; the back request is refused: " + error);
+                return false;
+            }
+
+            return accepted && TryDismiss();
+        }
+
+        private bool CanNavigate()
+        {
+            return !m_HasOutcome && !m_IsOpening && !m_IsNavigating && !m_ReleaseStarted;
+        }
+
+        // Always reaches Hidden, even if a step throws (that latches Failed), so the release path never hides twice.
+        private async Task RunHistoryHideAsync()
+        {
+            Guard(StopTickingAndInput, "stop ticking and input");
+            TransitionTo(UIState.Hiding);
+            TryOpenStep(m_Controller.RaiseHiding);
+            if (!m_ViewLost)
+            {
+                await PlayHistoryHideAsync();
+                DetectDestroyedView();
+            }
+
+            if (m_RootsShown && !m_ViewLost)
+            {
+                TryOpenStep(HideRoots);
+            }
+
+            m_RootsShown = false;
+            TransitionTo(UIState.Hidden);
+            m_ShowingStarted = false;
+            if (m_VisibleStarted)
+            {
+                m_VisibleStarted = false;
+                TryOpenStep(m_Controller.RaiseHidden);
+            }
+        }
+
+        private async Task PlayHistoryHideAsync()
+        {
+            m_HideTransition = new CancellationTokenSource();
+            if (m_Snap)
+            {
+                m_HideTransition.Cancel();
+            }
+
+            try
+            {
+                await m_Backend.Transitions.PlayAsync(m_View, m_Decision.Transition.Value, UITransitionDirection.Hide, m_HideTransition.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // Snapped by an owner close.
+            }
+            catch (Exception error)
+            {
+                Fail(error);
+            }
+            finally
+            {
+                CancellationTokenSource hideTransition = m_HideTransition;
+                m_HideTransition = null;
+                hideTransition.Dispose();
+            }
+        }
+
+        // An outcome latched during a navigation step is released once the step has ended.
+        private async Task FinishNavigationAsync()
+        {
+            m_IsNavigating = false;
+            if (m_HasOutcome)
+            {
+                await ReleaseAsync();
+            }
+        }
+
         // ADR-0007 "next lifecycle call" detection: a Unity view destroyed outside HybridUI compares equal to null.
         private void DetectDestroyedView()
         {
@@ -300,6 +441,12 @@ namespace HybridUI.Core
                 return;
             }
 
+            await RunShowStepsAsync();
+        }
+
+        // Showing → Visible: used by the open path and by ShowFromHistoryAsync.
+        private async Task RunShowStepsAsync()
+        {
             TransitionTo(UIState.Showing);
             if (!TryOpenStep(ShowRoots) || !TryOpenStep(RaiseShowing) || !await TryPlayShowTransitionAsync())
             {
@@ -521,7 +668,18 @@ namespace HybridUI.Core
                 Guard(showTransition.Cancel, "snap show transition");
             }
 
-            if (!m_IsOpening && !m_ReleaseStarted)
+            if (snap)
+            {
+                SnapRunningHide();
+            }
+
+            Action<UIInstanceBase, UIResultStatus> latched = OutcomeLatched;
+            if (latched != null)
+            {
+                Guard(() => latched(this, status), "navigation update");
+            }
+
+            if (!m_IsOpening && !m_IsNavigating && !m_ReleaseStarted)
             {
                 UITasks.Forget(ReleaseAsync(), "release of '" + m_Definition.Id + "' " + m_Id);
             }

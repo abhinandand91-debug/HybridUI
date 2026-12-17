@@ -10,6 +10,7 @@ namespace HybridUI.Samples
     // Manual verification of Phase 1 (Documentation/Guides/MANUAL_VERIFICATION.md). Installs the chosen backends,
     // registers the confirm screen and dialog with a uGUI and a Toolkit view each, and draws an IMGUI control panel
     // (outside both backends) to open, complete, dismiss, cancel and destroy, showing state, result and decision.
+    // Phase 2: push, replace, pop and pop to root on the screen stack; Escape or Back sends a back request.
     public sealed class HybridVerificationPanel : MonoBehaviour
     {
         public const string ScreenId = "verify.screen";
@@ -54,6 +55,14 @@ namespace HybridUI.Samples
         {
             m_UI = m_Root.Initialize(Register, InstalledBackends());
             m_Lifetime = new CancellationTokenSource();
+        }
+
+        private void Update()
+        {
+            if (m_UI != null && m_Root != null && Input.GetKeyDown(KeyCode.Escape))
+            {
+                m_UI.HandleBack();
+            }
         }
 
         private void OnDestroy()
@@ -164,6 +173,41 @@ namespace HybridUI.Samples
             }
 
             GUILayout.EndHorizontal();
+            DrawStackControls();
+        }
+
+        private void DrawStackControls()
+        {
+            GUILayout.Label("Screen stack: " + m_UI.StackDepth);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Push screen"))
+            {
+                Push(false);
+            }
+
+            if (GUILayout.Button("Replace"))
+            {
+                Push(true);
+            }
+
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Pop"))
+            {
+                m_UI.Pop();
+            }
+
+            if (GUILayout.Button("Pop to root"))
+            {
+                m_UI.PopToRoot();
+            }
+
+            if (GUILayout.Button("Back (Esc)"))
+            {
+                m_UI.HandleBack();
+            }
+
+            GUILayout.EndHorizontal();
         }
 
         private void DrawStatus()
@@ -185,6 +229,22 @@ namespace HybridUI.Samples
             m_Report = m_UI.Explain<TController>(options).ToString();
             m_Opened++;
             m_Handle = m_UI.Open<TController, string, bool>("Request " + m_Opened + ": confirm or cancel.", options, m_Lifetime.Token);
+        }
+
+        private void Push(bool replace)
+        {
+            ShowOptions options = SelectedOptions();
+            m_Report = m_UI.Explain<VerificationScreen>(options).ToString();
+            m_Opened++;
+            if (replace)
+            {
+                string replacement = "Screen " + m_Opened + " (replaced the top)";
+                m_Handle = m_UI.Replace<VerificationScreen, string, bool>(replacement, options, m_Lifetime.Token);
+                return;
+            }
+
+            string message = "Screen " + m_Opened + " (stack " + (m_UI.StackDepth + 1) + ")";
+            m_Handle = m_UI.Push<VerificationScreen, string, bool>(message, options, m_Lifetime.Token);
         }
 
         private ShowOptions SelectedOptions()

@@ -4,7 +4,8 @@ namespace HybridUI.Core
     // Destroyed is reachable from every other state (failure or forced cleanup).
     internal static class UITransitionTable
     {
-        public const int CurrentPhase = 1;
+        // Phase 2 enables Hidden → Showing (a screen shown again from navigation history).
+        public const int CurrentPhase = 2;
         public const int NotAllowed = 0;
 
         public static int PhaseOf(UIState from, UIState to)

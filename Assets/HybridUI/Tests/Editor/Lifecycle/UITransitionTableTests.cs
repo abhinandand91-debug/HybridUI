@@ -7,7 +7,8 @@ namespace HybridUI.Tests
 {
     public sealed class UITransitionTableTests
     {
-        private static readonly UIState[,] s_Phase1Pairs =
+        // Enabled through Phase 2: the Phase 1 table plus Hidden → Showing (navigation history).
+        private static readonly UIState[,] s_EnabledPairs =
         {
             { UIState.Created, UIState.Loading },
             { UIState.Created, UIState.Destroyed },
@@ -21,15 +22,16 @@ namespace HybridUI.Tests
             { UIState.Hiding, UIState.Hidden },
             { UIState.Hiding, UIState.Destroyed },
             { UIState.Hidden, UIState.Destroyed },
+            { UIState.Hidden, UIState.Showing },
         };
 
         [Test]
-        public void EnabledPairs_AreExactlyThePhase1Table()
+        public void EnabledPairs_AreExactlyThePhase1TablePlusHistoryReshow()
         {
             HashSet<string> expected = new HashSet<string>();
-            for (int pairIndex = 0; pairIndex < s_Phase1Pairs.GetLength(0); pairIndex++)
+            for (int pairIndex = 0; pairIndex < s_EnabledPairs.GetLength(0); pairIndex++)
             {
-                expected.Add(s_Phase1Pairs[pairIndex, 0] + ">" + s_Phase1Pairs[pairIndex, 1]);
+                expected.Add(s_EnabledPairs[pairIndex, 0] + ">" + s_EnabledPairs[pairIndex, 1]);
             }
 
             foreach (UIState from in Enum.GetValues(typeof(UIState)))
@@ -47,11 +49,17 @@ namespace HybridUI.Tests
         [TestCase(UIState.Suspended, UIState.Resuming, 3)]
         [TestCase(UIState.Resuming, UIState.Visible, 3)]
         [TestCase(UIState.Covered, UIState.Destroyed, 3)]
-        [TestCase(UIState.Hidden, UIState.Showing, 2)]
         public void LaterPhasePairs_NameTheirPhase(UIState from, UIState to, int phase)
         {
             Assert.That(UITransitionTable.PhaseOf(from, to), Is.EqualTo(phase));
             Assert.That(UITransitionTable.IsEnabled(from, to), Is.False);
+        }
+
+        [Test]
+        public void HistoryReshow_IsPhase2AndEnabled()
+        {
+            Assert.That(UITransitionTable.PhaseOf(UIState.Hidden, UIState.Showing), Is.EqualTo(2));
+            Assert.That(UITransitionTable.IsEnabled(UIState.Hidden, UIState.Showing), Is.True);
         }
 
         [Test]

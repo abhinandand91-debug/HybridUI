@@ -60,6 +60,13 @@ namespace HybridUI.Core
         {
         }
 
+        // A back request reached this UI while Visible (IHybridUI.HandleBack). Return true to be dismissed, false to
+        // refuse; a refused request is still consumed. Not called for the bottom screen of the stack.
+        protected virtual bool OnBackRequested()
+        {
+            return true;
+        }
+
         void IUIControllerHooks<TData, TResult>.Initialize(TData data, UIContext context, IUIOutcome<TResult> outcome)
         {
             if (m_Outcome != null)
@@ -121,6 +128,11 @@ namespace HybridUI.Core
         void IUIControllerHooks<TData, TResult>.RaiseDestroyed()
         {
             OnDestroyed();
+        }
+
+        bool IUIControllerHooks<TData, TResult>.RaiseBackRequested()
+        {
+            return OnBackRequested();
         }
     }
 }

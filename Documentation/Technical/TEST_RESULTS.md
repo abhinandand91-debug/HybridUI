@@ -2,6 +2,20 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Phase 2 step 1, screen stack and back routing
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| Unity 6000.3.10f1, EditMode on a copy (the Editor had the project open) | 292 | 292 | 0 | 0 (explicit spike and baseline not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 299 | 292 | 0 | 7 (explicit: spike 6, baseline 1) | 0 / 0 |
+| Mutation probe (Unity 6, navigation tests only): re-show of the top disabled and the history-fade snap removed | 23 | 13 | 10 (expected) | 0 | 0 / 0 |
+
+New suites:
+- `Navigation/NavigationTests` (21): push hides into history (view kept, bound, hidden, no input, no outcome); pop shows the same view again without rebinding, with hooks in pairs; pop on the bottom or an empty stack; replace (ClosedByOwner) keeps history; replace on an empty stack; pop to root; the top completing or being cancelled shows the one below; closing a history screen releases it without a second hide; `CloseAll` shows nothing again; a dialog type cannot be pushed; back goes to the newest dialog, then the top screen, then returns false on the bottom; refusal; a throwing `OnBackRequested` is logged and refuses; back during a show transition is ignored; `Pop` is locked while the screen below fades out; a dismiss during the history fade releases after it; an owner close snaps the history fade; ticking stops in history and resumes; history calls in the wrong state do nothing.
+- `PlayMode/NavigationPlayModeTests` (2): a uGUI screen under a UI Toolkit screen with real fades (Canvas disabled and raycasts off in history; back restores both; the controller kept its subscriptions); a uGUI stack with replace and pop to root.
+- `UITransitionTableTests` now expects Hidden → Showing to be enabled (8 tests).
+
+Manual checklist steps 17–21 (stack and back): **not run.**
+
 ## 2026-12-17 — Final Phase 1 consistency pass
 ### Automated
 | Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
