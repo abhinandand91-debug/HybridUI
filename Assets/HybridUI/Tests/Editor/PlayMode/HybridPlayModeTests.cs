@@ -230,7 +230,7 @@ namespace HybridUI.Tests
             int warnings = 0;
             Application.LogCallback count = (message, stackTrace, type) =>
             {
-                if (type == LogType.Warning && message.Contains("has uGUI and UI Toolkit views attached at once"))
+                if (type == LogType.Warning && message.Contains("has uGUI and UI Toolkit views shown at once"))
                 {
                     warnings++;
                 }
@@ -239,7 +239,7 @@ namespace HybridUI.Tests
             using (HybridTestRig rig = new HybridTestRig())
             {
                 IHybridUI ui = rig.Initialize();
-                LogAssert.Expect(LogType.Warning, new Regex("layer 'screen' has uGUI and UI Toolkit views attached at once"));
+                LogAssert.Expect(LogType.Warning, new Regex("layer 'screen' has uGUI and UI Toolkit views shown at once"));
                 UIHandle<bool> ugui = ui.Open<VerificationScreen, string, bool>("a", new ShowOptions { Backend = UIBackendKind.UGUI });
                 UIHandle<bool> toolkit = ui.Open<VerificationScreen, string, bool>("b", new ShowOptions { Backend = UIBackendKind.Toolkit });
                 UIHandle<bool> again = ui.Open<VerificationScreen, string, bool>("c", new ShowOptions { Backend = UIBackendKind.UGUI });

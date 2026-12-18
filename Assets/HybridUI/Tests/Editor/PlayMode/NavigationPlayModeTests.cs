@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Text.RegularExpressions;
 using HybridUI.Core;
 using HybridUI.Samples;
 using HybridUI.Toolkit;
@@ -36,11 +35,18 @@ namespace HybridUI.Tests
 
         private static IEnumerator MixedStack()
         {
+            int sameLayerWarnings = 0;
+            Application.LogCallback count = (message, stackTrace, type) =>
+            {
+                if (type == LogType.Warning && message.Contains("has uGUI and UI Toolkit views shown at once"))
+                {
+                    sameLayerWarnings++;
+                }
+            };
+            Application.logMessageReceived += count;
             using (HybridTestRig rig = new HybridTestRig(true, PoolingPolicy.CacheOne))
             {
                 IHybridUI ui = rig.Initialize();
-                // History screens stay attached, so a mixed stack has both backends in the screen layer.
-                LogAssert.Expect(LogType.Warning, new Regex("layer 'screen' has uGUI and UI Toolkit views"));
                 UIHandle<bool> bottom = ui.Push<VerificationScreen, string, bool>("bottom", new ShowOptions { Backend = UIBackendKind.UGUI });
                 yield return WaitFor(() => bottom.State == UIState.Visible);
                 UIHandle<bool> top = ui.Push<VerificationScreen, string, bool>("top", new ShowOptions { Backend = UIBackendKind.Toolkit });
@@ -68,6 +74,10 @@ namespace HybridUI.Tests
                 Assert.That(bottom.Result.Result.Value, Is.True);
                 Assert.That(ui.HandleBack(), Is.False);
             }
+
+            Application.logMessageReceived -= count;
+            // A screen in history and a fading-out screen are not counted: no same-layer warning (ADR-0010).
+            Assert.That(sameLayerWarnings, Is.EqualTo(0));
         }
 
         private static IEnumerator ReplaceAndPopToRoot()

@@ -36,7 +36,7 @@ Key to the views: the **uGUI** view has an orange panel titled "uGUI"; the **UI 
 ## Phase 2 step 1: screen stack and back (ADR-0010)
 | # | Action | Expected |
 |---|---|---|
-| 17 | **uGUI**, Push screen; **UI Toolkit**, Push screen | The first screen fades out as the second fades in. Stack shows 2. Console: one same-layer warning (history screens stay attached). |
+| 17 | **uGUI**, Push screen; **UI Toolkit**, Push screen | The first screen fades out as the second fades in. Stack shows 2. Console: **no** same-layer warning (the hidden screen does not count). |
 | 18 | Press Escape (or Back) | The top screen fades out, the first one fades in with the same message as before. Stack shows 1. The panel's Hooks line shows the dismissed top screen (last created controller): it ends with `Hiding, Hidden, Unbinding, Destroyed`. The first screen's re-show hooks are checked by `NavigationPlayModeTests`. |
 | 19 | Press Escape again | Nothing happens (bottom screen). |
 | 20 | From an empty stack push twice (or from step 19, push once), then Open dialog, then Escape three times | The dialog closes first, then the top screen, then nothing more happens on the bottom screen. |

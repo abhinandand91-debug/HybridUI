@@ -83,16 +83,34 @@ namespace HybridUI.Tests
             LayerId dialog = new LayerId("dialog");
 
             LogAssert.Expect(LogType.Warning, new Regex("layer 'screen' has uGUI and UI Toolkit"));
-            monitor.Attached(screen, UIBackendKind.UGUI);
-            monitor.Attached(dialog, UIBackendKind.Toolkit);
-            monitor.Attached(dialog, UIBackendKind.Toolkit);
+            monitor.Shown(screen, UIBackendKind.UGUI);
+            monitor.Shown(dialog, UIBackendKind.Toolkit);
+            monitor.Shown(dialog, UIBackendKind.Toolkit);
             Assert.That(monitor.HasWarned(screen), Is.False, "one backend per layer");
-            monitor.Attached(screen, UIBackendKind.Toolkit);
-            monitor.Detached(screen, UIBackendKind.Toolkit);
-            monitor.Attached(screen, UIBackendKind.Toolkit);
+            monitor.Shown(screen, UIBackendKind.Toolkit);
+            monitor.Hidden(screen, UIBackendKind.Toolkit);
+            monitor.Shown(screen, UIBackendKind.Toolkit);
 
             Assert.That(monitor.HasWarned(screen), Is.True);
             Assert.That(monitor.HasWarned(dialog), Is.False);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        // ADR-0010: a screen in history is attached but hidden, so it does not count.
+        [Test]
+        public void LayerMonitor_DoesNotWarnWhenTheOtherBackendWasHiddenFirst()
+        {
+            LayerBackendMonitor monitor = new LayerBackendMonitor();
+            LayerId screen = new LayerId("screen");
+
+            monitor.Shown(screen, UIBackendKind.UGUI);
+            monitor.Hidden(screen, UIBackendKind.UGUI);
+            monitor.Shown(screen, UIBackendKind.Toolkit);
+            monitor.Hidden(screen, UIBackendKind.Toolkit);
+            monitor.Hidden(screen, UIBackendKind.Toolkit);
+            monitor.Shown(screen, UIBackendKind.UGUI);
+
+            Assert.That(monitor.HasWarned(screen), Is.False);
             LogAssert.NoUnexpectedReceived();
         }
 

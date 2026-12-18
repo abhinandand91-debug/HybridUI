@@ -51,7 +51,7 @@ No declaration claims more than the evidence shows.
 
 ## Hybrid results (step 8, 2026-12-17)
 - Input across backends, between layers: with a uGUI screen (layer order 0) and a Toolkit dialog (100), the first `EventSystem.RaycastAll` hit is the `PanelRaycaster`. With a Toolkit screen and a uGUI dialog, it is the dialog's `GraphicRaycaster` hit. Both versions; `HybridPlayModeTests.BothInstalled_HigherLayerReceivesInputAcrossBackends`.
-- Within one layer, the order is undefined (Canvas order = layer order + sibling index; panel order = layer order). The settings-time warning in the Decision was replaced by a runtime warning, once per layer, when both backends have views attached there (`LayerBackendMonitor`). Both backends bake from the same layers, so a settings check would fire on every hybrid project.
+- Within one layer, the order is undefined (Canvas order = layer order + sibling index; panel order = layer order). The settings-time warning in the Decision was replaced by a runtime warning, once per layer, when both backends have views attached there (`LayerBackendMonitor`). Since 2026-12-17 (ADR-0010) it counts only views that are shown: from the show until a hide starts or an outcome latches, so screens in history and fading-out views do not count. Both backends bake from the same layers, so a settings check would fire on every hybrid project.
 - Unmeasured at step 8: drawing order and real pointer events. Both are now observed on Unity 6 (next section); keyboard events are still unchecked.
 
 ## Manual run (2026-12-17, Unity 6000.3.10f1 Editor, macOS, Metal, Game view)

@@ -15,6 +15,7 @@ Notable changes per implementation step. Format: Keep a Changelog.
 - **Breaking for code deriving from `UIInstanceBase` (internal; tests only):** new abstract members.
 
 ### Fixed
+- Same-layer warning: counts only views that are shown (from the show until a hide starts or an outcome latches), not attached ones. A stack of uGUI and UI Toolkit screens no longer warns; two views of different backends shown together in one layer still do. Warning text now says "shown at once".
 - Navigation: pushing a screen from the `OnVisible` hook of the screen below hung the main thread (the reconcile loop retried a screen still in its open forever). The screen below now hides into history once its open has ended. Regression test `PushFromOnVisible_HidesTheOpeningScreenAfterItsOpen`.
 - UI Toolkit fade: a hide on a view whose opacity comes from USS (no inline value) started at 1 instead of the resolved opacity, causing a visible jump.
 

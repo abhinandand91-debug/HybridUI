@@ -308,6 +308,7 @@ namespace HybridUI.Core
         {
             Guard(StopTickingAndInput, "stop ticking and input");
             TransitionTo(UIState.Hiding);
+            UncountFromLayer();
             TryOpenStep(m_Controller.RaiseHiding);
             if (!m_ViewLost)
             {
@@ -520,8 +521,6 @@ namespace HybridUI.Core
         {
             m_AttachStarted = true;
             m_Backend.LayerHost.Attach(m_View, m_Decision.Layer.Value, m_Decision.RenderOrder);
-            m_Runtime.Layers.Attached(m_Decision.Layer.Value, m_Backend.Kind);
-            m_LayerCounted = true;
         }
 
         private void BindView()
@@ -546,7 +545,27 @@ namespace HybridUI.Core
         private void ShowRoots()
         {
             m_RootsShown = true;
+            CountInLayer();
             SetRootsVisible(true);
+        }
+
+        // Same-layer warning (LayerBackendMonitor): counts from the show until a hide starts or an outcome latches.
+        private void CountInLayer()
+        {
+            if (!m_LayerCounted)
+            {
+                m_LayerCounted = true;
+                m_Runtime.Layers.Shown(m_Decision.Layer.Value, m_Backend.Kind);
+            }
+        }
+
+        private void UncountFromLayer()
+        {
+            if (m_LayerCounted)
+            {
+                m_LayerCounted = false;
+                m_Runtime.Layers.Hidden(m_Decision.Layer.Value, m_Backend.Kind);
+            }
         }
 
         private void RaiseShowing()
@@ -679,6 +698,8 @@ namespace HybridUI.Core
                 SnapRunningHide();
             }
 
+            // Leaving: a screen shown again below it (pop) must not count both at once.
+            UncountFromLayer();
             Action<UIInstanceBase, UIResultStatus> latched = OutcomeLatched;
             if (latched != null)
             {
@@ -817,6 +838,7 @@ namespace HybridUI.Core
         private async Task HideAsync()
         {
             TransitionTo(UIState.Hiding);
+            UncountFromLayer();
             if (!Guard(m_Controller.RaiseHiding, "OnHiding"))
             {
                 m_Snap = true;
@@ -965,11 +987,7 @@ namespace HybridUI.Core
             finally
             {
                 m_Runtime.Groups.RemoveRoots(m_View.Roots);
-                if (m_LayerCounted)
-                {
-                    m_LayerCounted = false;
-                    m_Runtime.Layers.Detached(m_Decision.Layer.Value, m_Backend.Kind);
-                }
+                UncountFromLayer();
             }
         }
 

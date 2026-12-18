@@ -36,7 +36,7 @@ Phase 2 starts with navigation: a stack of screens (push, replace, pop, pop to r
 - The release path skips the hide step for a screen already in Hidden, so hooks are never paired twice.
 
 ## Known limits
-- History screens stay attached. A stack with screens on both backends in one layer therefore always triggers the same-layer warning (`LayerBackendMonitor`), even though the hidden one is not drawn.
+- The same-layer warning (`LayerBackendMonitor`) counts only shown views, so a mixed stack does not trigger it (fixed 2026-12-17; it counted attached views before). A fading-out view stops counting when its hide starts, so the 0.2 s crossfade between a uGUI and a UI Toolkit screen is not reported, although both draw in an undefined order during it.
 - Dialogs are not part of the stack. A dialog stays open when a screen is pushed over the screen that opened it.
 - A screen whose view is destroyed outside HybridUI closes as ClosedByOwner and does not reveal the screen below.
 - `Replace` and `PopToRoot` remove screens without a transition; only the newly shown screen fades.

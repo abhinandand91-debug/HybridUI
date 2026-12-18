@@ -2,6 +2,20 @@
 
 Newest first. Every entry is a run made and read in the stated session; nothing is copied from expectations.
 
+## 2026-12-17 — Same-layer warning counts shown views only
+`LayerBackendMonitor` now counts a view from its show until its hide starts or its outcome latches (it counted from attach to detach). Screens in navigation history and fading-out views no longer count.
+
+| Run | Tests | Passed | Failed | Skipped | Compiler errors / warnings |
+|---|---|---|---|---|---|
+| Unity 6000.3.10f1, EditMode on a copy | 294 | 294 | 0 | 0 (explicit not listed) | 0 / 0 |
+| `Tools/run-compat.sh` (Unity 2022.3.62f3 copy) | 301 | 294 | 0 | 7 (explicit: spike 6, baseline 1) | 0 / 0 |
+| Probe (Unity 6, `NavigationPlayModeTests` only): history hide left counted | 2 | 1 | 1 (expected: 1 warning instead of 0) | 0 | 0 / 0 |
+
+- New: `HybridCatalogTests.LayerMonitor_DoesNotWarnWhenTheOtherBackendWasHiddenFirst`.
+- `NavigationPlayModeTests.MixedStack...` now asserts zero same-layer warnings over push, back and pop. A first version asserted no unexpected log at all; it failed on 2022.3 only, because Unity 2022.3 logs "No Theme Style Sheet set to PanelSettings" when the test rig creates its panel settings. The test now counts same-layer warnings only.
+- `HybridPlayModeTests.SameLayerWarning` (two views of different backends open together) still sees exactly one warning.
+- Not rechecked by hand: manual step 17 (its expectation in the guide is updated to "no warning").
+
 ## 2026-12-17 — Review and manual checks (Phase 1 open steps, Phase 2 step 1)
 Code review of `418dba7` (screen stack and back) found one defect, fixed here:
 - **Hang:** pushing a screen from the `OnVisible` hook of the screen below looped forever on the main thread. That screen is Visible but still in its open, so `HideIntoHistoryAsync` returned at once and the reconcile loop retried it without end. Fix: the hide waits for the open to end (`UIInstance.HideIntoHistoryAsync`). Regression test `NavigationTests.PushFromOnVisible_HidesTheOpeningScreenAfterItsOpen`: before the fix the run never finished (stopped after 240 s, no result file); after the fix it passes.
